@@ -93,40 +93,85 @@ function sseToText(body: ReadableStream<Uint8Array>, pick: (json: any) => string
   });
 }
 
-// ---------- Google Gemini (free tier) ----------
+// ---------- model list helper ----------
+// env-এ কমা দিয়ে একাধিক model দেওয়া যায়, যেমন "gemini-2.5-flash,gemini-2.5-flash-lite"।
+// প্রথমটা ব্যর্থ হলে (quota শেষ, model বন্ধ) পরেরটা চেষ্টা করে।
+function modelList(envValue: string | undefined, fallback: string[]): string[] {
+  const list = (envValue || "").split(",").map((m) => m.trim()).filter(Boolean);
+  return list.length ? list : fallback;
+}
+
+// ---------- Google Gemini (free tier, মূল) ----------
+const GEMINI_DEFAULT = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+
 async function streamGemini(system: string, messages: Msg[]) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return null;
-  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: system }] },
-      contents: messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
-      generationConfig: { temperature: 0.4, maxOutputTokens: 700 },
-    }),
-  });
-  if (!res.ok || !res.body) throw new Error(`Gemini ${res.status}: ${await res.text().catch(() => "")}`);
-  return sseToText(res.body, (j) => j?.candidates?.[0]?.content?.parts?.map((p: any) => p.text || "").join(""));
+  let lastErr: unknown = null;
+  for (const model of modelList(process.env.GEMINI_MODEL, GEMINI_DEFAULT)) {
+    try {
+      const generationConfig: Record<string, unknown> = { temperature: 0.4, maxOutputTokens: 700 };
+      // 2.5 model-গুলো default-এ "thinking" করে, যা উত্তরের token খেয়ে ফেলে আর উত্তর মাঝপথে কেটে দেয়।
+      // Portfolio chatbot-এ thinking লাগে না, তাই বন্ধ রাখা হলো (দ্রুতও হয়)।
+      if (model.startsWith("gemini-2.5-flash")) generationConfig.thinkingConfig = { thinkingBudget: 0 };
+
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: system }] },
+            contents: messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
+            generationConfig,
+          }),
+        }
+      );
+      if (!res.ok || !res.body) throw new Error(`Gemini ${model} ${res.status}: ${await res.text().catch(() => "")}`);
+      return sseToText(res.body, (j) =>
+        j?.candidates?.[0]?.content?.parts
+          ?.filter((p: any) => !p.thought)
+          .map((p: any) => p.text || "")
+          .join("")
+      );
+    } catch (err) {
+      console.error("[chat]", err);
+      lastErr = err;
+    }
+  }
+  throw lastErr;
 }
 
 // ---------- Groq (free tier, backup) ----------
+const GROQ_DEFAULT = ["llama-3.3-70b-versatile", "openai/gpt-oss-120b"];
+
 async function streamGroq(system: string, messages: Msg[]) {
   const key = process.env.GROQ_API_KEY;
   if (!key) return null;
-  const model = process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
-  const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-    body: JSON.stringify({
-      model,
-      stream: true,
-      temperature: 0.4,
-      max_tokens: 700,
-      messages: [{ role: "system", content: system }, ...messages],
-    }),
-  });
-  if (!res.ok || !res.body) throw new Error(`Groq ${res.status}: ${await res.text().catch(() => "")}`);
-  return sseToText(res.body, (j) => j?.choices?.[0]?.delta?.content);
+  let lastErr: unknown = null;
+  for (const model of modelList(process.env.GROQ_MODEL, GROQ_DEFAULT)) {
+    try {
+      const body: Record<string, unknown> = {
+        model,
+        stream: true,
+        temperature: 0.4,
+        max_tokens: 700,
+        messages: [{ role: "system", content: system }, ...messages],
+      };
+      // gpt-oss reasoning model: কম চিন্তা করে দ্রুত উত্তর দিক
+      if (model.includes("gpt-oss")) body.reasoning_effort = "low";
+
+      const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok || !res.body) throw new Error(`Groq ${model} ${res.status}: ${await res.text().catch(() => "")}`);
+      return sseToText(res.body, (j) => j?.choices?.[0]?.delta?.content);
+    } catch (err) {
+      console.error("[chat]", err);
+      lastErr = err;
+    }
+  }
+  throw lastErr;
 }

@@ -98,8 +98,9 @@ Vercel-এ: **Project → Settings → Environment Variables**। প্রত�
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | [console.upstash.com](https://console.upstash.com) → Create Database → REST API অংশ | Chatbot spam ঠেকানো |
 
 - Web3Forms key না দিলে Contact form visitor-এর email app খুলে দেবে।
-- Chatbot-এর জন্য Gemini বা Groq, অন্তত একটা key লাগবে। দুটো দিলে Gemini ব্যর্থ হলে Groq চলবে।
-- Model-এর নাম বদলাতে চাইলে `GEMINI_MODEL` / `GROQ_MODEL` বসাও (Google/Groq নতুন model আনলে)।
+- Chatbot-এর জন্য Gemini বা Groq, অন্তত একটা key লাগবে। **দুটোই দেওয়ার পরামর্শ।** চেষ্টার ক্রম: `gemini-2.5-flash` → `gemini-2.5-flash-lite` → Groq `llama-3.3-70b-versatile` → `openai/gpt-oss-120b`। একটার quota শেষ হলে বা model বন্ধ হলে পরেরটা নিজে থেকে চলে।
+- Model বদলাতে চাইলে `GEMINI_MODEL` / `GROQ_MODEL` বসাও। কমা দিয়ে একাধিক দেওয়া যায়, যেমন `gemini-3-flash-preview,gemini-2.5-flash`।
+- Free plan-এর limit Google বা Groq যেকোনো সময় বদলাতে পারে। নিজের limit দেখতে AI Studio বা Groq console-এ যাও।
 - ⚠️ API key কখনো code-এ বা GitHub-এ লিখবে না। শুধু Vercel-এর Environment Variables-এ রাখবে।
 
 ---
