@@ -58,12 +58,14 @@ export function ContactForm() {
             <MapPin className="h-5 w-5 text-signal" /> {profile.location}
           </li>
           <li className="flex gap-3 pt-2">
-            <a href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub" className="grid h-10 w-10 place-items-center rounded-lg border border-line hover:border-[var(--signal)] hover:text-signal">
+            <a href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub" className="grid h-10 w-10 place-items-center rounded-lg border border-line transition-colors hover:border-[var(--signal)] hover:text-signal">
               <GithubIcon />
             </a>
-            <a href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" className="grid h-10 w-10 place-items-center rounded-lg border border-line hover:border-[var(--signal)] hover:text-signal">
-              <LinkedinIcon />
-            </a>
+            {profile.linkedin && (
+              <a href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" className="grid h-10 w-10 place-items-center rounded-lg border border-line transition-colors hover:border-[var(--signal)] hover:text-signal">
+                <LinkedinIcon />
+              </a>
+            )}
           </li>
         </ul>
       </div>

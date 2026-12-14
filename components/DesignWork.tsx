@@ -45,7 +45,10 @@ export function DesignGallery() {
               key={c}
               role="tab"
               aria-selected={cat === c}
-              onClick={() => setCat(c)}
+              onClick={() => {
+                setCat(c);
+                setOpen(null);
+              }}
               className={`rounded-md border px-3 py-1.5 font-mono text-xs uppercase tracking-wider transition-colors ${
                 cat === c ? "border-[var(--signal)] bg-signalsoft text-signal" : "border-line text-muted hover:text-ink"
               }`}
@@ -61,20 +64,24 @@ export function DesignGallery() {
         )}
       </div>
 
-      {/* masonry columns: artwork-ই মূল আকর্ষণ */}
-      <div className="columns-2 gap-4 md:columns-3 lg:columns-4">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
         {items.map((d, i) => (
           <button
             key={d.src + d.title}
             onClick={() => setOpen(i)}
-            className="group relative mb-4 block w-full overflow-hidden rounded-xl border border-line bg-panel text-left [break-inside:avoid]"
+            className="group relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-line bg-panel text-left transition-colors hover:border-[var(--signal)]"
             aria-label={`Open ${d.title}`}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={d.src} alt={d.title} loading="lazy" className="block w-full transition-transform duration-500 group-hover:scale-[1.04]" />
-            <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent p-3 text-sm font-medium text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+            <img
+              src={d.src}
+              alt={d.title}
+              loading="lazy"
+              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            />
+            <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-3 text-sm font-medium text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
               {d.title}
-              <span className="block font-mono text-[10px] uppercase tracking-wider text-white/70">{d.category}</span>
+              <span className="block font-mono text-[10px] uppercase tracking-wider text-white/75">{d.category}</span>
             </span>
           </button>
         ))}

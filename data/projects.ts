@@ -1,15 +1,14 @@
 // ============================================================
-//  PROJECTS — প্রতিটা project একটা { ... } block।
-//  ছবি: public/projects/ folder-এ রাখো, তারপর image: "/projects/নাম.jpg" লেখো।
-//  link না থাকলে github/demo "" রাখো — button লুকিয়ে যাবে।
+//  PROJECTS — Ordered by relevance to Software, AI & Backend.
+//  Omit placeholder images when real screenshots are unavailable.
 // ============================================================
 
 export type Project = {
   title: string;
-  category: "Blockchain" | "IoT" | "Robotics" | "AI" | "Software";
+  category: "Blockchain & AI" | "IoT" | "Robotics" | "AI" | "Software";
   summary: string;
-  image: string;
-  specs: { label: string; value: string }[]; // datasheet টেবিল
+  image?: string;
+  specs: { label: string; value: string }[];
   highlights: string[];
   tags: string[];
   github?: string;
@@ -20,24 +19,20 @@ export type Project = {
 export const projects: Project[] = [
   {
     title: "Blockchain-Based Secure Medical Record Exchange",
-    category: "Blockchain",
+    category: "Blockchain & AI",
     summary:
-      "A patient-owned medical data exchange where patients grant and revoke access on-chain, records stay encrypted, and an AI model assists diagnosis without sharing raw data.",
-    image: "/projects/medical-blockchain.svg", // TODO: আসল screenshot/diagram
+      "A patient-owned medical data exchange where patients grant and revoke access on-chain, records stay client-side encrypted, and federated AI models assist diagnosis without sharing raw data.",
     specs: [
-      { label: "Network", value: "Ethereum Sepolia" },
-      { label: "Contract", value: "Solidity · consent + audit log" },
-      { label: "Storage", value: "IPFS (CID + hash on-chain)" },
-      { label: "Crypto", value: "AES-256-GCM (client-side)" },
-      { label: "AI", value: "XGBoost · ROC-AUC 0.80" },
-      { label: "Privacy", value: "Federated learning · 3 clients" },
+      { label: "Network", value: "Ethereum Sepolia · Solidity" },
+      { label: "Storage & Crypto", value: "IPFS · AES-256-GCM (client-side)" },
+      { label: "AI & Privacy", value: "XGBoost (ROC-AUC 0.80) · Federated Learning (3 clients)" },
     ],
     highlights: [
-      "On-chain consent management with grant/revoke access",
-      "Only encrypted records pinned to IPFS",
+      "On-chain consent management with granular grant/revoke audit logging",
+      "Encrypted medical records pinned to IPFS with hashes anchored on-chain",
     ],
-    tags: ["Solidity", "IPFS", "Python", "Federated Learning"],
-    github: "https://github.com/Anjaankdas", // TODO: thesis repo link
+    tags: ["Python", "Solidity", "IPFS", "Federated Learning", "AES-256-GCM"],
+    github: "https://github.com/Anjaankdas",
     demo: "",
     status: "B.Sc. Thesis",
   },
@@ -45,17 +40,15 @@ export const projects: Project[] = [
     title: "Tree Vibration Monitoring System",
     category: "IoT",
     summary:
-      "An IoT system that detects subtle tree vibrations for tree-health monitoring, and converts the signal into audible sound for plant bio-acoustics research.",
-    image: "/projects/tree-vibration.svg", // TODO: hardware-এর ছবি
+      "An embedded IoT system that captures subtle tree vibrations for plant health monitoring and converts the signal into audible output for bio-acoustics research.",
     specs: [
-      { label: "MCU", value: "ESP32" },
-      { label: "Sensor", value: "ADXL345 accelerometer" },
+      { label: "Hardware", value: "ESP32 · ADXL345 accelerometer" },
       { label: "Firmware", value: "Embedded C · Arduino IDE" },
-      { label: "Output", value: "Real-time data + audio" },
+      { label: "Output", value: "Real-time telemetry + audio" },
     ],
     highlights: [
-      "Real-time vibration processing",
-      "Use cases in smart agriculture and forestry research",
+      "Real-time vibration signal acquisition and processing",
+      "Designed for smart agriculture and forestry research",
     ],
     tags: ["ESP32", "ADXL345", "Embedded C"],
     github: "",
@@ -66,15 +59,17 @@ export const projects: Project[] = [
     title: "IoT-Based Air Pollution Monitoring System",
     category: "IoT",
     summary:
-      "A sensor-based system that measures air quality and reports it in real time. Built under the supervision of Mohammad Faisal Al-Naser, Lecturer, Varendra University.",
-    image: "/projects/air-pollution.svg", // TODO: আসল ছবি
+      "A sensor-driven environmental monitoring system measuring air quality metrics in real time. Developed under the supervision of Mohammad Faisal Al-Naser, Lecturer, Varendra University.",
     specs: [
-      { label: "MCU", value: "ESP32 / Arduino" }, // TODO: সঠিক board
-      { label: "Sensors", value: "Gas / PM sensors" }, // TODO: সঠিক sensor নাম
-      { label: "Output", value: "Live dashboard" }, // TODO
+      { label: "Platform", value: "ESP32 / Arduino" },
+      { label: "Sensing", value: "Gas & air quality sensors" },
+      { label: "Output", value: "Live monitoring readings" },
     ],
-    highlights: ["Real-time air quality readings", "Supervised research project"],
-    tags: ["IoT", "Sensors", "Embedded C"],
+    highlights: [
+      "Continuous real-time air quality data collection",
+      "Completed as a faculty-supervised research project",
+    ],
+    tags: ["IoT", "Embedded C", "Sensors"],
     github: "",
     demo: "",
     status: "Supervised Project",
@@ -83,14 +78,16 @@ export const projects: Project[] = [
     title: "Competition Robots — Robo Soccer, LFR & Drone",
     category: "Robotics",
     summary:
-      "Robots built with the Varendra University Robotics Society, including a Line Following Robot that competed in Line Bot Pursuit at Tech-MAYHEM 2023, RUET.",
-    image: "/projects/robotics.svg", // TODO: robot-এর ছবি
+      "Autonomous and remote-controlled robots built with the Varendra University Robotics Society, including a Line Following Robot that competed in Line Bot Pursuit at Tech-MAYHEM 2023, RUET.",
     specs: [
       { label: "Builds", value: "Robo Soccer · LFR · Drone" },
       { label: "Event", value: "Tech-MAYHEM 2023, RUET" },
       { label: "Team", value: "VU Robotics Society" },
     ],
-    highlights: ["Hands-on hardware + control", "Competition experience"],
+    highlights: [
+      "Hands-on hardware integration and embedded control logic",
+      "Inter-university robotics competition experience",
+    ],
     tags: ["Arduino", "Motor Control", "Sensors"],
     github: "",
     demo: "",

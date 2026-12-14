@@ -1,54 +1,95 @@
-import { Award, ExternalLink, Trophy } from "lucide-react";
+import { Award, Cpu, ExternalLink, Trophy } from "lucide-react";
 import { achievements, certifications } from "@/data/achievements";
 import { Section } from "./Section";
 import { Reveal } from "./ui";
 
 export function Achievements() {
+  const competitions = achievements.filter((a) => a.category === "Competition");
+  const engineering = achievements.filter((a) => a.category === "Engineering");
+  const completedCerts = certifications.filter((c) => c.status === "Completed");
+  const ongoingLearning = certifications.filter((c) => c.status === "Ongoing");
+
   return (
-    <Section id="achievements" index="06" label="Achievements" title="Milestones & certifications">
-      <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
+    <Section id="achievements" index="05" label="Achievements" title="Milestones & certifications">
+      <div className="grid gap-6 lg:grid-cols-2">
         <Reveal>
-          <div className="panel p-5 sm:p-6">
-            <div className="mono-label mb-4 flex items-center gap-2">
-              <Trophy className="h-4 w-4" /> Achievements
+          <div className="panel flex h-full flex-col gap-6 p-5 sm:p-6">
+            <div>
+              <div className="mono-label mb-3 flex items-center gap-2">
+                <Trophy className="h-4 w-4" /> Competitions
+              </div>
+              <ul className="divide-y divide-[var(--line)]">
+                {competitions.map((a) => (
+                  <li key={a.title} className="flex items-start justify-between gap-4 py-2.5 text-[15px]">
+                    <span>{a.title}</span>
+                    {a.year && <span className="shrink-0 font-mono text-xs text-muted">{a.year}</span>}
+                  </li>
+                ))}
+              </ul>
             </div>
-            <ul className="divide-y divide-[var(--line)]">
-              {achievements.map((a) => (
-                <li key={a.title} className="flex items-start gap-4 py-3">
-                  <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[var(--amber)] shadow-[0_0_8px_var(--amber)]" aria-hidden />
-                  <span className="flex-1 text-[15px]">{a.title}</span>
-                  {a.year && <span className="font-mono text-xs text-muted">{a.year}</span>}
-                </li>
-              ))}
-            </ul>
+
+            <div>
+              <div className="mono-label mb-3 flex items-center gap-2">
+                <Cpu className="h-4 w-4" /> Engineering &amp; Academic Activities
+              </div>
+              <ul className="divide-y divide-[var(--line)]">
+                {engineering.map((a) => (
+                  <li key={a.title} className="flex items-start justify-between gap-4 py-2.5 text-[15px] text-muted">
+                    <span className="text-ink">{a.title}</span>
+                    {a.year && <span className="shrink-0 font-mono text-xs text-muted">{a.year}</span>}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </Reveal>
 
-        <Reveal delay={80}>
-          <div className="space-y-4">
-            <div className="mono-label flex items-center gap-2">
-              <Award className="h-4 w-4" /> Certifications
-            </div>
-            {certifications.map((c) => (
-              <div key={c.title} className="panel p-5">
-                <div className="flex items-start justify-between gap-3">
-                  <h3 className="font-medium leading-snug">{c.title}</h3>
-                  <span
-                    className={`shrink-0 rounded px-2 py-0.5 font-mono text-[10px] uppercase ${
-                      c.status === "Ongoing" ? "bg-ambersoft text-amber" : "bg-signalsoft text-signal"
-                    }`}
-                  >
-                    {c.status}
-                  </span>
-                </div>
-                <p className="mt-1 text-sm text-muted">{c.issuer}</p>
-                {c.url && (
-                  <a href={c.url} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1 text-sm text-signal hover:underline">
-                    View certificate <ExternalLink className="h-3.5 w-3.5" />
-                  </a>
-                )}
+        <Reveal delay={60}>
+          <div className="panel flex h-full flex-col gap-6 p-5 sm:p-6">
+            <div>
+              <div className="mono-label mb-3 flex items-center gap-2">
+                <Award className="h-4 w-4" /> Completed Certifications
               </div>
-            ))}
+              <div className="space-y-3">
+                {completedCerts.map((c) => (
+                  <div key={c.title} className="rounded-lg border border-line bg-bg2/60 p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <h3 className="font-medium leading-snug">{c.title}</h3>
+                      <span className="shrink-0 rounded bg-signalsoft px-2 py-0.5 font-mono text-[10px] uppercase text-signal">
+                        {c.status}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-sm text-muted">{c.issuer}</p>
+                    {c.url && (
+                      <a href={c.url} target="_blank" rel="noreferrer" className="mt-2.5 inline-flex items-center gap-1 text-sm text-signal hover:underline">
+                        View certificate <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {ongoingLearning.length > 0 && (
+              <div>
+                <div className="mono-label mb-3 flex items-center gap-2">
+                  <Award className="h-4 w-4" /> Ongoing Learning
+                </div>
+                <div className="space-y-3">
+                  {ongoingLearning.map((c) => (
+                    <div key={c.title} className="rounded-lg border border-line bg-bg2/60 p-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <h3 className="font-medium leading-snug">{c.title}</h3>
+                        <span className="shrink-0 rounded bg-ambersoft px-2 py-0.5 font-mono text-[10px] uppercase text-amber">
+                          {c.status}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-sm text-muted">{c.issuer}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </Reveal>
       </div>

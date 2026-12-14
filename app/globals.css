@@ -10,35 +10,35 @@
   --panel: #111a2e;
   --panel-2: #16223b;
   --line: rgba(148, 163, 184, 0.14);
-  --line-strong: rgba(148, 163, 184, 0.28);
-  --grid: rgba(34, 211, 238, 0.045);
+  --line-strong: rgba(148, 163, 184, 0.26);
+  --grid: rgba(34, 211, 238, 0.028);
   --text: #e2e8f0;
   --muted: #94a3b8;
   --signal: #22d3ee;
-  --signal-soft: rgba(34, 211, 238, 0.12);
+  --signal-soft: rgba(34, 211, 238, 0.1);
   --amber: #f59e0b;
-  --amber-soft: rgba(245, 158, 11, 0.14);
+  --amber-soft: rgba(245, 158, 11, 0.12);
   --ok: #34d399;
-  --shadow: 0 10px 40px -12px rgba(0, 0, 0, 0.6);
+  --shadow: 0 8px 30px -12px rgba(0, 0, 0, 0.45);
   color-scheme: dark;
 }
 
 :root[data-theme="light"] {
-  --bg: #f3f6fb;
-  --bg-2: #e9eef7;
+  --bg: #f8fafc;
+  --bg-2: #eef2f7;
   --panel: #ffffff;
-  --panel-2: #f5f8fc;
-  --line: rgba(15, 40, 80, 0.12);
-  --line-strong: rgba(15, 40, 80, 0.24);
-  --grid: rgba(8, 145, 178, 0.07);
+  --panel-2: #f1f5f9;
+  --line: rgba(15, 23, 42, 0.1);
+  --line-strong: rgba(15, 23, 42, 0.2);
+  --grid: rgba(8, 145, 178, 0.045);
   --text: #0f172a;
   --muted: #475569;
   --signal: #0e7490;
-  --signal-soft: rgba(14, 116, 144, 0.1);
+  --signal-soft: rgba(14, 116, 144, 0.09);
   --amber: #b45309;
-  --amber-soft: rgba(180, 83, 9, 0.1);
+  --amber-soft: rgba(180, 83, 9, 0.09);
   --ok: #047857;
-  --shadow: 0 10px 30px -14px rgba(15, 40, 80, 0.25);
+  --shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.12);
   color-scheme: light;
 }
 
@@ -86,7 +86,7 @@ body {
 .panel {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 12px;
   box-shadow: var(--shadow);
 }
 
@@ -98,73 +98,41 @@ body {
   color: var(--signal);
 }
 
-/* Blinking status LED */
+/* Status indicator dot */
 .led {
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   border-radius: 999px;
   background: var(--ok);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 25%, transparent), 0 0 12px var(--ok);
-  animation: led 1.6s ease-in-out infinite;
-}
-@keyframes led {
-  50% { opacity: 0.35; }
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 20%, transparent);
 }
 
-/* IC chip skill badge with pins */
+/* Clean technical skill badge */
 .chip {
-  position: relative;
   border: 1px solid var(--line-strong);
   background: var(--panel-2);
   border-radius: 6px;
 }
-.chip::before,
-.chip::after {
-  content: "";
-  position: absolute;
-  left: 8px;
-  right: 8px;
-  height: 4px;
-  background-image: linear-gradient(90deg, var(--line-strong) 50%, transparent 50%);
-  background-size: 8px 4px;
-}
-.chip::before { top: -5px; }
-.chip::after { bottom: -5px; }
 .chip:hover {
   border-color: var(--signal);
-  box-shadow: 0 0 0 3px var(--signal-soft);
+  color: var(--signal);
 }
 
 /* Reveal on scroll */
 .reveal {
   opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.7s ease, transform 0.7s ease;
+  transform: translateY(12px);
+  transition: opacity 0.45s ease, transform 0.45s ease;
 }
 .reveal.is-visible {
   opacity: 1;
   transform: none;
 }
 
-/* Signal pulse running along a trace */
+/* Section hairline divider */
 .trace {
-  position: relative;
   height: 1px;
-  background: var(--line-strong);
-  overflow: hidden;
-}
-.trace::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -30%;
-  width: 30%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--signal), transparent);
-  animation: pulse-run 3.2s linear infinite;
-}
-@keyframes pulse-run {
-  to { left: 100%; }
+  background: var(--line);
 }
 
 @keyframes fadeUp {
@@ -175,7 +143,6 @@ body {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .reveal { opacity: 1; transform: none; transition: none; }
-  .led, .trace::after { animation: none; }
 }
 
 /* focus ring */

@@ -1,32 +1,33 @@
 // ============================================================
-//  PROFILE — তোমার মূল তথ্য। এখানে বদলালে পুরো site আর chatbot-এ বদলে যাবে।
+//  PROFILE — Core personal & positioning data.
 // ============================================================
 
 export const profile = {
   name: "Anjan Kumar Das",
   shortName: "Anjan",
-  role: "R&D Engineer",
-  tagline: "I research, build and test software that people can rely on.",
+  role: "Software Engineer",
+  specialization: "Backend & Cloud Computing · AI-Powered Software Systems",
+  tagline:
+    "I design, build, and test reliable backend architectures, full-stack applications, and AI-powered software systems.",
 
-  // Hero-র LED status লাইন
-  status: "Currently: R&D Engineer @ Company X",
+  // Hero status indicator
+  status: "Open to Software Engineering & Backend roles",
 
   location: "Rajshahi, Bangladesh",
   email: "antudas954@gmail.com",
 
-  // TODO: তোমার আসল LinkedIn URL বসাও
-  linkedin: "https://www.linkedin.com/in/your-linkedin-id",
+  // Add real URLs when available; empty string hides the link cleanly
+  linkedin: "",
   github: "https://github.com/Anjaankdas",
-  // TODO: Behance/Dribbble থাকলে বসাও, না থাকলে "" রাখো
-  behance: "https://www.behance.net/your-behance-id",
+  behance: "",
 
-  photo: "/images/profile.jpg", // public/images/profile.jpg বদলে দিলেই হবে
-  cv: "/cv.pdf", // public/cv.pdf বদলে দিলেই হবে
+  photo: "/images/profile-2026.jpg",
+  cv: "/cv.pdf",
 
   about: [
-    "I'm an R&D Engineer who enjoys taking an idea from research to a working system — reading, prototyping, testing and shipping.",
-    "My background spans blockchain, IoT and robotics, from Solidity smart contracts to ESP32 sensor systems and competition robots.",
-    "I've also worked as a graphics designer, so I care about how things look as much as how they work.",
+    "I'm a Software Engineer focused on backend development, cloud-ready architectures, and AI-powered software systems — taking ideas from research and prototyping to tested, production-ready software.",
+    "Alongside my core software engineering work, I have an academic and hands-on foundation in full-stack web development, blockchain (Solidity, IPFS), and embedded IoT/robotics systems.",
+    "I also have practical experience in graphic design, giving me an eye for clean visual hierarchy and user-centered interfaces.",
   ],
 
   education: {
@@ -41,9 +42,10 @@ export const profile = {
 
 export const navLinks = [
   { href: "#about", label: "About" },
+  { href: "#skills", label: "Skills" },
   { href: "#experience", label: "Experience" },
   { href: "#projects", label: "Projects" },
+  { href: "#achievements", label: "Achievements" },
   { href: "#design", label: "Design" },
-  { href: "#skills", label: "Skills" },
   { href: "#contact", label: "Contact" },
 ];

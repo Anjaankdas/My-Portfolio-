@@ -58,14 +58,14 @@ export function Navbar() {
           </span>
         </a>
 
-        <ul className="hidden items-center gap-1 md:flex">
+        <ul className="hidden items-center gap-0.5 lg:gap-1 md:flex">
           {navLinks.map((l) => {
             const isActive = active === l.href.slice(1);
             return (
               <li key={l.href}>
                 <a
                   href={l.href}
-                  className={`rounded-md px-3 py-2 font-mono text-xs uppercase tracking-wider transition-colors ${
+                  className={`rounded-md px-2 py-2 font-mono text-xs uppercase tracking-wider transition-colors lg:px-3 ${
                     isActive ? "text-signal" : "text-muted hover:text-ink"
                   }`}
                 >

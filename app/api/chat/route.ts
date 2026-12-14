@@ -102,18 +102,21 @@ function modelList(envValue: string | undefined, fallback: string[]): string[] {
 }
 
 // ---------- Google Gemini (free tier, মূল) ----------
-const GEMINI_DEFAULT = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+const GEMINI_DEFAULT = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
 
 async function streamGemini(system: string, messages: Msg[]) {
-  const key = process.env.GEMINI_API_KEY;
+  const key = process.env.GEMINI_API_KEY?.trim();
   if (!key) return null;
   let lastErr: unknown = null;
   for (const model of modelList(process.env.GEMINI_MODEL, GEMINI_DEFAULT)) {
     try {
-      const generationConfig: Record<string, unknown> = { temperature: 0.4, maxOutputTokens: 700 };
-      // 2.5 model-গুলো default-এ "thinking" করে, যা উত্তরের token খেয়ে ফেলে আর উত্তর মাঝপথে কেটে দেয়।
-      // Portfolio chatbot-এ thinking লাগে না, তাই বন্ধ রাখা হলো (দ্রুতও হয়)।
-      if (model.startsWith("gemini-2.5-flash")) generationConfig.thinkingConfig = { thinkingBudget: 0 };
+      const generationConfig: Record<string, unknown> = { temperature: 0.4, maxOutputTokens: 1024 };
+      // Thinking token সীমিত রাখা হচ্ছে যাতে উত্তর দ্রুত আসে আর মাঝপথে না কাটে।
+      if (model.startsWith("gemini-2.5-flash")) {
+        generationConfig.thinkingConfig = { thinkingBudget: 0 };
+      } else if (/^gemini-[34]/.test(model)) {
+        generationConfig.thinkingConfig = { thinkingLevel: model.includes("flash-lite") ? "minimal" : "low" };
+      }
 
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`,
@@ -146,7 +149,7 @@ async function streamGemini(system: string, messages: Msg[]) {
 const GROQ_DEFAULT = ["llama-3.3-70b-versatile", "openai/gpt-oss-120b"];
 
 async function streamGroq(system: string, messages: Msg[]) {
-  const key = process.env.GROQ_API_KEY;
+  const key = process.env.GROQ_API_KEY?.trim();
   if (!key) return null;
   let lastErr: unknown = null;
   for (const model of modelList(process.env.GROQ_MODEL, GROQ_DEFAULT)) {

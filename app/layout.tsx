@@ -10,9 +10,18 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://anjan-das.vercel.ap
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  alternates: { canonical: "/" },
   title: `${profile.name} — ${profile.role}`,
-  description: `${profile.name} is an ${profile.role} with a background in blockchain, IoT, robotics and graphic design. ${profile.tagline}`,
-  keywords: [profile.name, "R&D Engineer", "Software Engineer", "Blockchain", "IoT", "Robotics", "Bangladesh"],
+  description: `${profile.name} is a ${profile.role} specializing in ${profile.specialization}. ${profile.tagline}`,
+  keywords: [
+    profile.name,
+    "Software Engineer",
+    "Backend Developer",
+    "Cloud Computing",
+    "AI-Powered Software Systems",
+    "Full-Stack Developer",
+    "Bangladesh",
+  ],
   authors: [{ name: profile.name }],
   openGraph: {
     title: `${profile.name} — ${profile.role}`,
@@ -44,6 +53,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     email: `mailto:${profile.email}`,
     sameAs: [profile.github, profile.linkedin].filter(Boolean),
     alumniOf: profile.education.institution,
+    knowsAbout: [
+      "Software Engineering",
+      "Backend Development",
+      "AI-Powered Software Systems",
+      "Full-Stack Development",
+    ],
   };
   return (
     <html lang="en" suppressHydrationWarning>

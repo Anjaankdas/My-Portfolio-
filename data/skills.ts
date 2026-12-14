@@ -1,58 +1,60 @@
 // ============================================================
-//  SKILLS — "Component Inventory"। শুধু সেই skill রাখো যেগুলো তুমি নিজে ব্যবহার করেছো।
-//  learning: true দিলে "Learning" ছোট badge দেখাবে।
+//  SKILLS — Organized by Software Engineering focus.
+//  Only include verified hands-on skills; mark learning items clearly.
 // ============================================================
 
-export type SkillGroup = { id: string; title: string; items: { name: string; learning?: boolean }[] };
+export type SkillGroup = {
+  id: string;
+  title: string;
+  items: { name: string; learning?: boolean }[];
+};
 
 export const skills: SkillGroup[] = [
   {
-    id: "U1",
-    title: "Languages",
-    items: [{ name: "C" }, { name: "C++" }, { name: "Java" }, { name: "JavaScript" }, { name: "Python" }],
+    id: "01",
+    title: "Programming Languages",
+    items: [{ name: "Python" }, { name: "JavaScript" }, { name: "Java" }, { name: "C++" }, { name: "C" }],
   },
   {
-    id: "U2",
-    title: "AI & Backend",
-    items: [
-      { name: "LLM / VLM Integration" },
-      { name: "FastAPI" },
-      { name: "REST APIs" },
-      { name: "PostgreSQL" },
-      { name: "MySQL" },
-      { name: "Redis" },
-      { name: "Automated Testing" },
-    ],
+    id: "02",
+    title: "Backend & API Development",
+    items: [{ name: "FastAPI" }, { name: "REST APIs" }, { name: "Automated Testing" }],
   },
   {
-    id: "U3",
-    title: "Frontend",
-    items: [{ name: "React" }, { name: "HTML" }, { name: "CSS" }, { name: "Tailwind CSS" }],
+    id: "03",
+    title: "Frontend Development",
+    items: [{ name: "React" }, { name: "Tailwind CSS" }, { name: "HTML" }, { name: "CSS" }],
   },
   {
-    id: "U4",
-    title: "Blockchain",
+    id: "04",
+    title: "AI & Software Integration",
+    items: [{ name: "LLM / VLM Integration" }],
+  },
+  {
+    id: "05",
+    title: "Database & Caching",
+    items: [{ name: "PostgreSQL" }, { name: "MySQL" }, { name: "Redis" }],
+  },
+  {
+    id: "06",
+    title: "Tools & Platforms",
+    items: [{ name: "Git" }, { name: "GitHub" }, { name: "Linux" }, { name: "VS Code" }],
+  },
+  {
+    id: "07",
+    title: "Blockchain & IoT",
     items: [
       { name: "Solidity", learning: true },
       { name: "Ethereum", learning: true },
-      { name: "Remix IDE" },
       { name: "IPFS" },
+      { name: "ESP32" },
+      { name: "Arduino" },
+      { name: "Embedded C" },
     ],
   },
   {
-    id: "U5",
-    title: "IoT & Embedded",
-    items: [{ name: "ESP32" }, { name: "Arduino" }, { name: "Embedded C" }, { name: "Sensors (ADXL345)" }],
-  },
-  {
-    id: "U6",
-    title: "Design",
-    // TODO: যে tool গুলো ব্যবহার করো সেগুলো রাখো
+    id: "08",
+    title: "Graphic Design",
     items: [{ name: "Photoshop" }, { name: "Illustrator" }, { name: "Figma" }, { name: "Canva" }],
-  },
-  {
-    id: "U7",
-    title: "Tools",
-    items: [{ name: "Git" }, { name: "GitHub" }, { name: "VS Code" }, { name: "Linux" }],
   },
 ];

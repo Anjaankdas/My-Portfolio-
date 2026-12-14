@@ -236,16 +236,15 @@ export function RnDPipeline() {
               style={{ left: `${(NODE_X[i] / VB_W) * 100}%`, top: `${(NODE_Y / VB_H) * 100}%` }}
             >
               <span
-                className={`relative grid h-11 w-11 place-items-center rounded-full border-2 transition-all duration-500 sm:h-14 sm:w-14 ${
+                className={`relative grid h-11 w-11 place-items-center rounded-full border-2 transition-all duration-300 sm:h-14 sm:w-14 ${
                   isActive
-                    ? "border-[var(--signal)] bg-[var(--signal)] text-[var(--bg)] shadow-[0_0_0_6px_var(--signal-soft),0_0_24px_-2px_var(--signal)]"
+                    ? "border-[var(--signal)] bg-[var(--signal)] text-[var(--bg)] shadow-[0_0_0_4px_var(--signal-soft)]"
                     : done
                       ? "border-[var(--signal)] bg-panel text-signal"
                       : "border-linestrong bg-panel text-muted group-hover:border-[var(--signal)] group-hover:text-signal"
                 }`}
               >
                 <Icon className="h-[18px] w-[18px] sm:h-5 sm:w-5" strokeWidth={1.8} />
-                {isActive && <span className="absolute inset-0 animate-ping rounded-full border border-[var(--signal)] opacity-40 motion-reduce:hidden" />}
               </span>
               <span className="absolute top-full mt-2 flex flex-col items-center whitespace-nowrap">
                 <span className="font-mono text-[10px] text-muted">0{i + 1}</span>

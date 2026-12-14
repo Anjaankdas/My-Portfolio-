@@ -1,27 +1,41 @@
 // ============================================================
 //  ACHIEVEMENTS & CERTIFICATIONS
-//  certificate-এর link থাকলে url-এ বসাও, না থাকলে "" রাখো।
+//  Clearly distinguish competitions, engineering activities,
+//  completed courses, and ongoing learning.
 // ============================================================
 
-export const achievements = [
-  { title: "Qualified for the ICPC Preliminary Contest", year: "2023" },
-  { title: "Line Bot Pursuit — Tech-MAYHEM, RUET", year: "2023" },
-  { title: "Built Robo Soccer, Line Following Robot and Drone — VU Robotics Society", year: "" },
-  { title: "IoT Air Pollution Monitoring System under faculty supervision", year: "" },
-  { title: "Active member, Varendra University Robotics Club", year: "" },
+export type AchievementItem = {
+  title: string;
+  category: "Competition" | "Engineering";
+  year?: string;
+};
+
+export type CertificationItem = {
+  title: string;
+  issuer: string;
+  status: "Completed" | "Ongoing";
+  url?: string;
+};
+
+export const achievements: AchievementItem[] = [
+  { title: "Qualified for the ICPC Preliminary Contest", category: "Competition", year: "2023" },
+  { title: "Line Bot Pursuit — Tech-MAYHEM, RUET", category: "Competition", year: "2023" },
+  { title: "Built Robo Soccer, Line Following Robot, and Drone — VU Robotics Society", category: "Engineering" },
+  { title: "IoT Air Pollution Monitoring System under faculty supervision", category: "Engineering" },
+  { title: "Active member, Varendra University Robotics Club", category: "Engineering" },
 ];
 
-export const certifications = [
-  {
-    title: "Solidity Smart Contract Development",
-    issuer: "Cyfrin Updraft",
-    status: "Ongoing",
-    url: "", // TODO
-  },
+export const certifications: CertificationItem[] = [
   {
     title: "The Complete JavaScript Course: From Zero to Expert!",
     issuer: "Udemy — Jonas Schmedtmann",
     status: "Completed",
-    url: "", // TODO
+    url: "",
+  },
+  {
+    title: "Solidity Smart Contract Development",
+    issuer: "Cyfrin Updraft",
+    status: "Ongoing",
+    url: "",
   },
 ];
