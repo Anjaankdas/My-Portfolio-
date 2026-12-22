@@ -44,6 +44,9 @@ export const profileSchema = z.object({
   cv: z.string().min(1),
   // Set when a CV PDF is uploaded via /admin; cv then resolves to /files/<id>.
   cvFileId: z.string().min(1).optional(),
+  // Set when a profile photo is uploaded via /admin; photo then resolves
+  // to /files/<id>. Null/absent = static photo path above.
+  photoFileId: z.string().min(1).nullable().optional(),
   about: z.array(z.string().min(1)).min(1),
   education: z.object({
     degree: z.string().min(1),
@@ -222,7 +225,25 @@ function assemble(sections: Record<SectionName, unknown>): SiteContent {
     return sectionSchemas[name].parse(statik[name]) as T;
   };
   const profile = parse<Profile>("profile");
+  const settings = parse<Settings>("settings");
+  // Migration-free voice update: if the published settings still carry the
+  // old assistant-voice defaults (seeded before the first-person change),
+  // serve the new defaults. Admin-edited greetings are respected as-is.
+  const OLD_GREETING =
+    "Hi! I'm Anjan's portfolio assistant. Ask me about his software engineering work, projects, or skills — in English or বাংলা.";
+  if (settings.chatbot.greeting === OLD_GREETING) settings.chatbot.greeting = staticGreeting;
+  const OLD_SUGGESTIONS = [
+    "What does Anjan specialize in?",
+    "Tell me about his engineering projects",
+    "What is his tech stack?",
+    "What is he currently learning?",
+    "How can I contact him?",
+  ];
+  if (JSON.stringify(settings.chatbot.suggestions) === JSON.stringify(OLD_SUGGESTIONS)) {
+    settings.chatbot.suggestions = staticSuggestions;
+  }
   if (profile.cvFileId) profile.cv = `/files/${profile.cvFileId}`;
+  if (profile.photoFileId) profile.photo = `/files/${profile.photoFileId}`;
   return {
     profile,
     navLinks: z.array(navLinkSchema).parse(staticNavLinks),
@@ -232,7 +253,7 @@ function assemble(sections: Record<SectionName, unknown>): SiteContent {
     achievements: visibleSorted(parse<Achievement[]>("achievements")),
     certifications: visibleSorted(parse<Certification[]>("certifications")),
     nowItems: visibleSorted(parse<NowItem[]>("now")),
-    settings: parse<Settings>("settings"),
+    settings,
   };
 }
 

@@ -21,6 +21,7 @@ import {
   storeFile,
 } from "@/lib/admin-data";
 import { SECTION_NAMES, type Profile, type ProjectItem, type SectionName } from "@/lib/content";
+import { deleteContactMessage, setMessageRead } from "@/lib/contact-messages";
 
 export type ActionState = { ok?: boolean; error?: string; message?: string };
 
@@ -47,6 +48,18 @@ function parseSection(formData: FormData): { section: SectionName; value: unknow
   } catch {
     return { error: "Form data could not be read. Reload and try again." };
   }
+}
+
+/**
+ * The profile editor form does not manage uploaded-file ids (CV/photo are
+ * handled by their own upload actions), and its client state can be stale
+ * after an upload. Always keep the ids currently in the draft.
+ */
+async function preserveProfileFileIds(section: SectionName, value: unknown): Promise<unknown> {
+  if (section !== "profile" || typeof value !== "object" || value === null) return value;
+  const state = await getSectionState("profile");
+  const current = state.draft as Profile;
+  return { ...(value as Profile), cvFileId: current.cvFileId, photoFileId: current.photoFileId ?? null };
 }
 
 function revalidateSite() {
@@ -93,7 +106,7 @@ export async function saveDraftAction(_prev: ActionState, formData: FormData): P
   if (denied) return { error: denied };
   const parsed = parseSection(formData);
   if ("error" in parsed) return { error: parsed.error };
-  const error = await saveDraft(parsed.section, parsed.value);
+  const error = await saveDraft(parsed.section, await preserveProfileFileIds(parsed.section, parsed.value));
   if (error) return { error };
   revalidatePath("/admin", "layout");
   return { ok: true, message: "Draft saved. Visitors still see the published version — use Preview, then Publish." };
@@ -104,7 +117,7 @@ export async function publishAction(_prev: ActionState, formData: FormData): Pro
   if (denied) return { error: denied };
   const parsed = parseSection(formData);
   if ("error" in parsed) return { error: parsed.error };
-  const saveError = await saveDraft(parsed.section, parsed.value);
+  const saveError = await saveDraft(parsed.section, await preserveProfileFileIds(parsed.section, parsed.value));
   if (saveError) return { error: saveError };
   const error = await publishSection(parsed.section);
   if (error) return { error };
@@ -176,6 +189,45 @@ export async function uploadProjectImageAction(_prev: ActionState, formData: For
   return { ok: true, message: "Image uploaded into the projects draft. Preview, then Publish from the Projects page." };
 }
 
+const PHOTO_TYPES: Record<string, (b: Uint8Array) => boolean> = {
+  "image/png": (b) => b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47,
+  "image/jpeg": (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
+  "image/webp": (b) =>
+    String.fromCharCode(...b.slice(0, 4)) === "RIFF" && String.fromCharCode(...b.slice(8, 12)) === "WEBP",
+};
+
+/** Upload profile photo into the profile DRAFT; Publish makes it live. */
+export async function uploadProfilePhotoAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const denied = await guard(formData);
+  if (denied) return { error: denied };
+  const file = formData.get("photo");
+  if (!(file instanceof File) || file.size === 0) return { error: "Choose an image file first." };
+  if (file.size > MAX_IMAGE_BYTES) return { error: "Photo must be 1 MB or smaller." };
+  const check = PHOTO_TYPES[file.type];
+  if (!check) return { error: "Use a PNG, JPEG, or WebP image." };
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (!check(bytes)) return { error: "That file does not look like a valid image of its type." };
+  const id = await storeFile("profile-photo", file.name || "profile-photo", file.type, bytes);
+  const state = await getSectionState("profile");
+  const profile = { ...(state.draft as Profile), photoFileId: id };
+  const error = await saveDraft("profile", profile);
+  if (error) return { error };
+  revalidatePath("/admin", "layout");
+  return { ok: true, message: "Photo uploaded to the profile draft. Preview, then Publish to make it live." };
+}
+
+/** Remove uploaded photo from the profile DRAFT (reverts to static photo on publish). */
+export async function removeProfilePhotoAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const denied = await guard(formData);
+  if (denied) return { error: denied };
+  const state = await getSectionState("profile");
+  const profile = { ...(state.draft as Profile), photoFileId: null };
+  const error = await saveDraft("profile", profile);
+  if (error) return { error };
+  revalidatePath("/admin", "layout");
+  return { ok: true, message: "Uploaded photo removed from the draft. Publish to revert to the static photo." };
+}
+
 // ------------------------------------------------------------------
 // Settings
 // ------------------------------------------------------------------
@@ -189,4 +241,26 @@ export async function changePasswordAction(_prev: ActionState, formData: FormDat
   const error = await changePassword(str(formData, "current"), next);
   if (error) return { error };
   return { ok: true, message: "Password changed. Other sessions have been signed out." };
+}
+
+// ------------------------------------------------------------------
+// Contact inbox
+// ------------------------------------------------------------------
+
+export async function toggleMessageReadAction(formData: FormData): Promise<void> {
+  const denied = await guard(formData);
+  if (denied) redirect("/admin/messages?error=session");
+  const id = Number(str(formData, "messageId"));
+  const ok = Number.isInteger(id) && (await setMessageRead(id, str(formData, "read") === "1"));
+  revalidatePath("/admin", "layout");
+  redirect(ok ? "/admin/messages" : "/admin/messages?error=update");
+}
+
+export async function deleteMessageAction(formData: FormData): Promise<void> {
+  const denied = await guard(formData);
+  if (denied) redirect("/admin/messages?error=session");
+  const id = Number(str(formData, "messageId"));
+  const ok = Number.isInteger(id) && (await deleteContactMessage(id));
+  revalidatePath("/admin", "layout");
+  redirect(ok ? "/admin/messages" : "/admin/messages?error=delete");
 }

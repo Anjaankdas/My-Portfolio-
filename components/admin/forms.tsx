@@ -5,7 +5,9 @@ import {
   changePasswordAction,
   loginAction,
   setupAction,
+  removeProfilePhotoAction,
   uploadCvAction,
+  uploadProfilePhotoAction,
   uploadProjectImageAction,
 } from "@/app/admin/actions";
 import { StatusMessage, inputCls, labelCls } from "./ui";
@@ -142,5 +144,58 @@ export function ChangePasswordForm({ csrf }: { csrf: string }) {
         Change password
       </button>
     </form>
+  );
+}
+
+export function ProfilePhotoForm({
+  csrf,
+  currentPhoto,
+  hasUploadedPhoto,
+}: {
+  csrf: string;
+  currentPhoto: string;
+  hasUploadedPhoto: boolean;
+}) {
+  const [state, action] = useActionState(uploadProfilePhotoAction, {});
+  const [removeState, removeAction] = useActionState(removeProfilePhotoAction, {});
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-4">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={currentPhoto}
+          alt="Current profile photo preview"
+          className="h-24 w-24 rounded-lg border border-linestrong object-cover"
+        />
+        <p className="text-sm text-muted">
+          {hasUploadedPhoto
+            ? "Showing the uploaded photo from the profile draft. Publish to make it live on the hero."
+            : "Showing the static photo from the repository. Upload a new one to replace it."}
+        </p>
+      </div>
+      <form action={action} className="space-y-4">
+        <input type="hidden" name="csrf" value={csrf} />
+        <StatusMessage state={state} />
+        <label className="block">
+          <span className={labelCls}>New photo (PNG/JPEG/WebP, max 1 MB)</span>
+          <input name="photo" type="file" accept="image/png,image/jpeg,image/webp" required className={inputCls} />
+        </label>
+        <button type="submit" className={primaryBtn}>
+          Upload photo to draft
+        </button>
+      </form>
+      {hasUploadedPhoto && (
+        <form action={removeAction} className="space-y-4">
+          <input type="hidden" name="csrf" value={csrf} />
+          <StatusMessage state={removeState} />
+          <button
+            type="submit"
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-linestrong px-5 text-sm font-semibold text-ink hover:border-red-400 hover:text-red-300"
+          >
+            Remove uploaded photo (revert to static)
+          </button>
+        </form>
+      )}
+    </div>
   );
 }

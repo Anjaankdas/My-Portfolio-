@@ -34,7 +34,7 @@ export async function POST(req: Request) {
   if (!rl.ok) {
     return text(
       rl.reason === "day"
-        ? "You've reached today's question limit. Please email Anjan directly — see the Contact section."
+        ? "You've reached today's question limit. Please email me directly — see my Contact section."
         : "Too many questions at once — please wait a minute and try again.",
       429
     );
@@ -54,7 +54,7 @@ export async function POST(req: Request) {
   }
 
   return text(
-    "The assistant is offline right now. You can reach Anjan through the Contact section below.",
+    "I'm offline right now. You can reach me through the Contact section below.",
     503
   );
 }

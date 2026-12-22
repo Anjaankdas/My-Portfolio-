@@ -98,10 +98,10 @@ export function ChatBot({ greeting, suggestions }: { greeting: string; suggestio
         setMsgs([...history, { role: "assistant", content: acc }]);
       }
       if (!acc.trim()) {
-        setMsgs([...history, { role: "assistant", content: "Sorry, I couldn't answer that. Try asking another way, or use the [Contact](#contact) form." }]);
+        setMsgs([...history, { role: "assistant", content: "Sorry, I couldn't answer that. Try asking me another way, or reach me via the [Contact](#contact) form." }]);
       }
     } catch {
-      setMsgs([...history, { role: "assistant", content: "Connection problem. Please try again, or use the [Contact](#contact) form." }]);
+      setMsgs([...history, { role: "assistant", content: "Connection problem on my side. Please try again, or reach me via the [Contact](#contact) form." }]);
     } finally {
       setBusy(false);
     }
@@ -118,10 +118,10 @@ export function ChatBot({ greeting, suggestions }: { greeting: string; suggestio
         <button
           onClick={() => setOpen(true)}
           className="fixed bottom-5 right-5 z-40 inline-flex min-h-11 items-center gap-2 rounded-full bg-signalstrong px-4 py-3 text-sm font-semibold text-white shadow-lg transition-transform hover:-translate-y-0.5"
-          aria-label="Open chat: ask about Anjan"
+          aria-label="Open chat: ask Anjan"
         >
           <MessageCircle className="h-4 w-4" aria-hidden />
-          <span>Ask about me</span>
+          <span>Ask Anjan</span>
         </button>
       )}
 
@@ -129,11 +129,11 @@ export function ChatBot({ greeting, suggestions }: { greeting: string; suggestio
         <div
           className="fixed inset-x-3 bottom-3 z-50 flex max-h-[min(640px,calc(100svh-24px))] flex-col overflow-hidden rounded-2xl border border-linestrong bg-panel shadow-2xl sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-[400px]"
           role="dialog"
-          aria-label="Chat with Anjan's assistant"
+          aria-label="Chat with Anjan"
         >
           <div className="flex items-center justify-between border-b border-line bg-bg2 px-4 py-2.5">
             <p className="flex items-center gap-2 text-sm font-semibold">
-              <Bot className="h-4.5 w-4.5 text-signal" aria-hidden /> Ask about Anjan
+              <Bot className="h-4.5 w-4.5 text-signal" aria-hidden /> Chat with Anjan
             </p>
             <button onClick={() => setOpen(false)} aria-label="Close chat" className="grid h-10 w-10 place-items-center rounded-md text-muted transition-colors hover:text-ink">
               <X className="h-4 w-4" aria-hidden />
@@ -186,7 +186,7 @@ export function ChatBot({ greeting, suggestions }: { greeting: string; suggestio
                 ref={inputRef}
                 value={input}
                 onChange={(e) => setInput(e.target.value.slice(0, MAX))}
-                placeholder="Ask about Anjan…"
+                placeholder="Ask me anything..."
                 className="h-11 flex-1 bg-transparent text-[14px] outline-none focus-visible:outline-none placeholder:text-muted/70"
                 aria-label="Your question"
                 disabled={busy}

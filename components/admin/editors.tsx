@@ -71,10 +71,12 @@ export function ProfileEditor({ initial, csrf, hasDraftChanges }: EditorProps<Pr
           <TextField label="LinkedIn URL" value={p.linkedin} onChange={(v) => set({ linkedin: v })} />
           <TextField label="GitHub URL" value={p.github} onChange={(v) => set({ github: v })} />
           <TextField label="Behance URL (optional)" value={p.behance} onChange={(v) => set({ behance: v })} />
-          <TextField label="Photo path" value={p.photo} onChange={(v) => set({ photo: v })} />
+          <TextField label="Static photo path (fallback)" value={p.photo} onChange={(v) => set({ photo: v })} />
         </div>
         <p className="text-sm text-muted">
           CV: {p.cvFileId ? "uploaded PDF (manage on the CV page)" : "static /cv.pdf (upload a new one on the CV page)"}
+          <br />
+          Photo: {p.photoFileId ? "uploaded photo (manage above)" : "static photo path above (upload a new one above)"}
         </p>
       </div>
     </SectionForm>

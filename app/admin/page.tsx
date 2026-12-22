@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { getAllSectionStates } from "@/lib/admin-data";
 import { publishAllAction } from "./actions";
+import { countUnreadMessages } from "@/lib/contact-messages";
 
 const SECTION_LINKS: Record<string, { href: string; label: string }> = {
   profile: { href: "/admin/profile", label: "Profile & Bio" },
@@ -23,6 +24,7 @@ export default async function AdminDashboard({
   const { published, error } = await searchParams;
   const states = await getAllSectionStates();
   const dirty = states.filter((s) => s.hasDraftChanges);
+  const unread = await countUnreadMessages();
   return (
     <main className="space-y-6">
       <div>
@@ -42,6 +44,21 @@ export default async function AdminDashboard({
           Something went wrong ({error}). Reload and try again.
         </p>
       )}
+      <Link href="/admin/messages" className="panel block p-5 hover:border-signal">
+        <span className="flex items-center justify-between gap-3">
+          <span className="font-semibold text-ink">Messages inbox</span>
+          {unread > 0 ? (
+            <span className="rounded-full bg-signalstrong px-2.5 py-1 text-xs font-bold text-white">
+              {unread} unread
+            </span>
+          ) : (
+            <span className="rounded-full bg-signalsoft px-2.5 py-1 text-xs font-semibold text-signal">
+              No unread
+            </span>
+          )}
+        </span>
+        <span className="mt-2 block text-xs text-muted">Contact-form submissions, newest first.</span>
+      </Link>
       <div className="grid gap-4 sm:grid-cols-2">
         {states.map((state) => {
           const link = SECTION_LINKS[state.section];

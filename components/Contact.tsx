@@ -5,35 +5,42 @@ import { Mail, MapPin, Send, CheckCircle2, AlertCircle } from "lucide-react";
 import type { Profile } from "@/lib/content";
 import { GithubIcon, LinkedinIcon } from "./icons";
 
-const KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY;
-
 export function ContactForm({ profile }: { profile: Profile }) {
   const [state, setState] = useState<"idle" | "sending" | "ok" | "error">("idle");
+
+  const [errorText, setErrorText] = useState("");
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
     const data = new FormData(form);
-
-    // Key না থাকলে visitor-এর email app খুলে দেবে
-    if (!KEY) {
-      const subject = encodeURIComponent(`Portfolio message from ${data.get("name")}`);
-      const body = encodeURIComponent(`${data.get("message")}\n\n— ${data.get("name")} (${data.get("email")})`);
-      window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`;
-      return;
-    }
-
     setState("sending");
-    data.append("access_key", KEY);
-    data.append("subject", `New portfolio message from ${data.get("name")}`);
+    setErrorText("");
     try {
-      const res = await fetch("https://api.web3forms.com/submit", { method: "POST", body: data });
-      const json = await res.json();
-      if (json.success) {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: data.get("name"),
+          email: data.get("email"),
+          message: data.get("message"),
+          botcheck: data.get("botcheck") ? true : undefined,
+        }),
+      });
+      const json = await res.json().catch(() => null);
+      if (res.ok && json?.ok) {
         setState("ok");
         form.reset();
-      } else setState("error");
+      } else {
+        setErrorText(
+          typeof json?.error === "string" && json.error
+            ? json.error
+            : "Something went wrong. Please email me directly."
+        );
+        setState("error");
+      }
     } catch {
+      setErrorText("Something went wrong. Please email me directly.");
       setState("error");
     }
   }
@@ -96,12 +103,12 @@ export function ContactForm({ profile }: { profile: Profile }) {
           </button>
           {state === "ok" && (
             <span className="inline-flex items-center gap-2 text-sm text-ok" role="status">
-              <CheckCircle2 className="h-4 w-4" /> Message sent. Thank you!
+              <CheckCircle2 className="h-4 w-4" /> Message sent. Thank you — I will reply by email.
             </span>
           )}
           {state === "error" && (
             <span className="inline-flex items-center gap-2 text-sm text-amber" role="alert">
-              <AlertCircle className="h-4 w-4" /> Something went wrong. Please email me directly.
+              <AlertCircle className="h-4 w-4" /> {errorText || "Something went wrong. Please email me directly."}
             </span>
           )}
         </div>
