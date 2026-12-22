@@ -149,3 +149,4 @@ Auto-deploy is set up through Cloudflare Workers Builds: every push to the
 - Config: `wrangler.jsonc` and `open-next.config.ts`
 
 Auto-deploy was reconnected on 22 Dec 2026; pushes to `main` deploy automatically.
+Auto-deploy verified on 22 Dec 2026 after granting the Cloudflare GitHub App access to this repository.
