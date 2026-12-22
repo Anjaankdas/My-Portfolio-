@@ -136,3 +136,14 @@ data/           ← তোমার সব তথ্য এখানে
 lib/            chatbot-এর জ্ঞান আর rate limit
 public/         ছবি, CV
 ```
+
+## Deployment
+
+Hosted on Cloudflare Workers: https://anjan-portfolio.antudas954.workers.dev/
+
+Auto-deploy is set up through Cloudflare Workers Builds: every push to the
+`main` branch of this GitHub repository triggers a build and deploy.
+
+- Build command: `npx @opennextjs/cloudflare build`
+- Deploy command: `npx wrangler deploy`
+- Config: `wrangler.jsonc` and `open-next.config.ts`
