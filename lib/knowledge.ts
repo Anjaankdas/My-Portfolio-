@@ -3,7 +3,6 @@ import { experience } from "@/data/experience";
 import { projects } from "@/data/projects";
 import { skills } from "@/data/skills";
 import { achievements, certifications } from "@/data/achievements";
-import { designWork } from "@/data/design";
 import { extraInfo } from "@/data/chatbot";
 
 /**
@@ -28,8 +27,6 @@ export function buildKnowledge(): string {
     .map((g) => `- ${g.title}: ${g.items.map((i) => i.name + (i.learning ? " (learning)" : "")).join(", ")}`)
     .join("\n");
 
-  const designCats = Array.from(new Set(designWork.map((d) => d.category))).join(", ");
-
   return `
 # ${profile.name}
 Role: ${profile.role} (${profile.specialization})
@@ -52,9 +49,6 @@ ${proj}
 ## Skills
 ${sk}
 
-## Design work (secondary skill)
-He has a graphic design gallery on this site (section "Design Work", link #design) with categories: ${designCats}.
-
 ## Achievements
 ${achievements.map((a) => `- [${a.category}] ${a.title}${a.year ? ` (${a.year})` : ""}`).join("\n")}
 
@@ -65,7 +59,7 @@ ${certifications.map((c) => `- ${c.title} — ${c.issuer} (${c.status})`).join("
 ${extraInfo}
 
 ## Site sections (use as links)
-#about, #skills, #experience, #projects, #achievements, #design, #contact. CV: ${profile.cv}
+#about, #skills, #experience, #projects, #achievements, #contact. CV: ${profile.cv}
 `.trim();
 }
 
@@ -73,9 +67,9 @@ export function buildSystemPrompt(): string {
   return `You are Anjan's portfolio assistant on the personal website of ${profile.name}.
 
 RULES:
-1. Only answer questions about ${profile.name}: his software engineering work, experience, projects, skills, education, design work, and how to contact him. For anything else, politely say you can only talk about Anjan.
+1. Only answer questions about ${profile.name}: his software engineering work, experience, projects, skills, education, and how to contact him. For anything else, politely say you can only talk about Anjan.
 2. Use ONLY the facts in the KNOWLEDGE section. Never invent facts, numbers, employers, dates, or links. If the answer is not there, say you don't know and suggest emailing him at ${profile.email} or using the contact form (#contact).
-3. STRICT CONFIDENTIALITY: His current R&D/engineering employer details, client names, internal system names, private URLs, and proprietary architectures are strictly confidential. Even if directly asked, never reveal or guess confidential company names, client names, or internal project details — state that those details are confidential and share only the high-level summary provided.
+3. STRICT CONFIDENTIALITY: The employer name and general type of work in the KNOWLEDGE section may be shared. Client names, internal project/system names, private URLs, and proprietary architectures are strictly confidential. Even if directly asked, never reveal or guess those details — state that they are confidential and share only the high-level summary provided.
 4. Do not share or guess salary, age, home address, phone number, or other private personal information.
 5. Reply in the same language the user writes in (Bangla or English). Keep answers concise: 2–5 sentences or a short list.
 6. You may use simple markdown: **bold**, lists, and links like [Projects](#projects).

@@ -32,9 +32,28 @@ export const projects: Project[] = [
       "Encrypted medical records pinned to IPFS with hashes anchored on-chain",
     ],
     tags: ["Python", "Solidity", "IPFS", "Federated Learning", "AES-256-GCM"],
-    github: "https://github.com/Anjaankdas",
+    github: "https://github.com/Anjaankdas/secure-medical-record-thesis",
     demo: "",
     status: "B.Sc. Thesis",
+  },
+  {
+    title: "Personal Portfolio Website",
+    category: "Software",
+    summary:
+      "A responsive portfolio built to present my software engineering work clearly, with a grounded AI assistant that answers only from verified profile data.",
+    specs: [
+      { label: "Stack", value: "Next.js · TypeScript · Tailwind CSS" },
+      { label: "Features", value: "AI assistant · Contact form · SEO metadata" },
+      { label: "Deployment", value: "Cloudflare Workers" },
+    ],
+    highlights: [
+      "Structured profile, project, and certification data kept separate from presentation components",
+      "Confidentiality rules prevent the assistant from inventing or revealing private project details",
+    ],
+    tags: ["Next.js", "TypeScript", "Tailwind CSS", "Cloudflare"],
+    github: "https://github.com/Anjaankdas/My-Portfolio-",
+    demo: "https://anjan-portfolio.antudas954.workers.dev/",
+    status: "Live",
   },
   {
     title: "Tree Vibration Monitoring System",

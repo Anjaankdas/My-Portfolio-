@@ -10,7 +10,7 @@ export function Experience() {
       index="03"
       label="Experience"
       title="Professional experience"
-      intro="Roles across software R&D, design, and operations."
+      intro="Software R&D and creative leadership, with earlier operations experience."
     >
       <ol className="relative ml-2 border-l border-linestrong pl-7 sm:ml-4 sm:pl-9">
         {experience.map((job, i) => (

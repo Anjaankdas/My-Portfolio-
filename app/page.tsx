@@ -6,7 +6,6 @@ import { Experience } from "@/components/Experience";
 import { Projects } from "@/components/Projects";
 import { Achievements } from "@/components/Achievements";
 import { Section } from "@/components/Section";
-import { DesignGallery } from "@/components/DesignWork";
 import { ContactForm } from "@/components/Contact";
 import { ChatBot } from "@/components/ChatBot";
 import { profile } from "@/data/profile";
@@ -28,16 +27,7 @@ export default function Home() {
         <Experience />
         <Projects />
         <Achievements />
-        <Section
-          id="design"
-          index="06"
-          label="Design Portfolio"
-          title="Visual & graphic design"
-          intro="Selected social media creatives, banners, and branding work — kept separate from my core software engineering practice."
-        >
-          <DesignGallery />
-        </Section>
-        <Section id="contact" index="07" label="Contact" title="Get in touch">
+        <Section id="contact" index="06" label="Contact" title="Get in touch">
           <ContactForm />
         </Section>
       </main>

@@ -1,6 +1,6 @@
 // ============================================================
 //  EXPERIENCE — Ordered most recent first.
-//  Keep confidential employer/project details generalized.
+//  Company name and general work may be public; keep project/client details generalized.
 // ============================================================
 
 export type Experience = {
@@ -17,8 +17,8 @@ export type Experience = {
 export const experience: Experience[] = [
   {
     role: "R&D Engineer",
-    company: "Confidential Tech Company",
-    period: "2026 — Present",
+    company: "Fixensy · Infrastructure & Platform",
+    period: "Oct 2026 — Present",
     type: "Full-time",
     current: true,
     confidential: true,
@@ -30,16 +30,15 @@ export const experience: Experience[] = [
     tags: ["AI / LLM", "Backend", "Security", "Research"],
   },
   {
-    role: "Graphics Designer",
-    company: "Independent / Client Projects",
-    period: "Part-time",
-    type: "Freelance",
+    role: "Creative Lead",
+    company: "ReviewDibo",
+    period: "Aug 2026 — Present",
+    type: "Remote",
+    current: true,
     points: [
-      "Designed social media creatives, promotional banners, and brand visuals.",
-      "Maintained visual consistency across digital campaigns and brand assets.",
-      "Collaborated with marketing teams to translate briefs into finished designs.",
+      "Leading creative and design work for online content.",
     ],
-    tags: ["Branding", "Social Media", "Photoshop", "Illustrator"],
+    tags: ["Creative Direction", "Design", "Digital Content"],
   },
   {
     role: "Data Entry Associate",
@@ -51,16 +50,5 @@ export const experience: Experience[] = [
       "Maintained and organized digital datasets and internal records.",
     ],
     tags: ["Data Management", "Accuracy"],
-  },
-  {
-    role: "Marketing Associate",
-    company: "Maloncho",
-    period: "Jan 2024 — Jul 2024",
-    type: "Internship",
-    points: [
-      "Managed Facebook marketing campaigns and promotional content.",
-      "Supported audience engagement initiatives through social media channels.",
-    ],
-    tags: ["Digital Marketing", "Content"],
   },
 ];

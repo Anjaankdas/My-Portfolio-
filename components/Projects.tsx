@@ -12,7 +12,7 @@ export function Projects() {
       index="04"
       label="Projects"
       title="Selected projects"
-      intro="Academic and engineering builds across AI-assisted systems, blockchain, IoT, and robotics."
+      intro="Selected engineering work across secure data systems, web software, IoT, and robotics."
     >
       <div className="grid gap-6 md:grid-cols-2">
         {projects.map((p, i) => (
@@ -86,7 +86,7 @@ export function Projects() {
                         rel="noreferrer"
                         className="inline-flex items-center gap-1.5 text-sm font-medium text-signal hover:underline"
                       >
-                        <GithubIcon className="h-4 w-4" /> Code / Profile
+                        <GithubIcon className="h-4 w-4" /> GitHub Repo
                       </a>
                     )}
                     {p.demo && (
@@ -96,7 +96,7 @@ export function Projects() {
                         rel="noreferrer"
                         className="inline-flex items-center gap-1.5 text-sm font-medium text-signal hover:underline"
                       >
-                        <ExternalLink className="h-4 w-4" /> Live demo
+                        <ExternalLink className="h-4 w-4" /> Live Site
                       </a>
                     )}
                   </div>

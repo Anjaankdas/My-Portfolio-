@@ -6,7 +6,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { profile } from "@/data/profile";
 import "./globals.css";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://anjan-das.vercel.app";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://anjan-portfolio.antudas954.workers.dev";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -56,6 +56,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     knowsAbout: [
       "Software Engineering",
       "Backend Development",
+      "Cloud Computing",
+      "AWS",
       "AI-Powered Software Systems",
       "Full-Stack Development",
     ],

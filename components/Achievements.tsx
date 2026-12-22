@@ -20,7 +20,7 @@ export function Achievements() {
               </div>
               <ul className="divide-y divide-[var(--line)]">
                 {competitions.map((a) => (
-                  <li key={a.title} className="flex items-start justify-between gap-4 py-2.5 text-[15px]">
+                  <li key={a.title} id={a.id} className="flex scroll-mt-24 items-start justify-between gap-4 py-2.5 text-[15px]">
                     <span>{a.title}</span>
                     {a.year && <span className="shrink-0 font-mono text-xs text-muted">{a.year}</span>}
                   </li>
@@ -52,7 +52,7 @@ export function Achievements() {
               </div>
               <div className="space-y-3">
                 {completedCerts.map((c) => (
-                  <div key={c.title} className="rounded-lg border border-line bg-bg2/60 p-4">
+                  <div key={c.title} id={c.id} className="scroll-mt-24 rounded-lg border border-line bg-bg2/60 p-4">
                     <div className="flex items-start justify-between gap-3">
                       <h3 className="font-medium leading-snug">{c.title}</h3>
                       <span className="shrink-0 rounded bg-signalsoft px-2 py-0.5 font-mono text-[10px] uppercase text-signal">
@@ -77,7 +77,7 @@ export function Achievements() {
                 </div>
                 <div className="space-y-3">
                   {ongoingLearning.map((c) => (
-                    <div key={c.title} className="rounded-lg border border-line bg-bg2/60 p-4">
+                    <div key={c.title} id={c.id} className="scroll-mt-24 rounded-lg border border-line bg-bg2/60 p-4">
                       <div className="flex items-start justify-between gap-3">
                         <h3 className="font-medium leading-snug">{c.title}</h3>
                         <span className="shrink-0 rounded bg-ambersoft px-2 py-0.5 font-mono text-[10px] uppercase text-amber">
