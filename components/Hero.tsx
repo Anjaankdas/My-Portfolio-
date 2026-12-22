@@ -64,6 +64,10 @@ export function Hero({ profile }: { profile: Profile }) {
               sizes="300px"
               className="object-cover"
               priority
+              // Uploaded photos are served from D1 via /files/<id>; the
+              // Next image optimizer cannot fetch those on Cloudflare,
+              // so serve them directly. Static photo stays optimized.
+              unoptimized={profile.photo.startsWith("/files/")}
             />
           </div>
           <div className="border-t border-line px-4 py-3">

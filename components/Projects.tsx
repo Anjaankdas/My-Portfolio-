@@ -26,6 +26,9 @@ export function Projects({ projects }: { projects: ProjectItem[] }) {
                     fill
                     sizes="(min-width: 768px) 50vw, 100vw"
                     className="object-cover"
+                    // Admin-uploaded images come from D1 via /files/<id>,
+                    // which the image optimizer cannot fetch on Cloudflare.
+                    unoptimized={p.image.startsWith("/files/")}
                   />
                   <span className="absolute left-3 top-3 rounded bg-bg/85 px-2 py-1 text-[10px] font-semibold uppercase tracking-widest text-signal backdrop-blur">
                     {p.category}
