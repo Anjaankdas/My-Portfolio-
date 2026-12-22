@@ -147,3 +147,5 @@ Auto-deploy is set up through Cloudflare Workers Builds: every push to the
 - Build command: `npx @opennextjs/cloudflare build`
 - Deploy command: `npx wrangler deploy`
 - Config: `wrangler.jsonc` and `open-next.config.ts`
+
+Auto-deploy was reconnected on 22 Dec 2026; pushes to `main` deploy automatically.
