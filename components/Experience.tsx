@@ -1,10 +1,9 @@
 import { Lock } from "lucide-react";
-import { getExperience } from "@/lib/content";
+import type { ExperienceItem } from "@/lib/content";
 import { Section } from "./Section";
 import { Reveal } from "./ui";
 
-export function Experience() {
-  const experience = getExperience();
+export function Experience({ experience }: { experience: ExperienceItem[] }) {
   return (
     <Section
       id="experience"

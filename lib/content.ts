@@ -8,12 +8,12 @@ import { nowItems as staticNowItems, nowUpdated as staticNowUpdated } from "@/da
 import { greeting as staticGreeting, suggestions as staticSuggestions, extraInfo as staticExtraInfo } from "@/data/chatbot";
 
 /**
- * Content layer (Phase 1).
+ * Content layer.
  *
- * Today every getter reads the typed static data in `data/*.ts` and
- * validates it against the zod schemas below. In Phase 2 the admin
- * CMS (Cloudflare D1 + R2) will supply published content through the
- * same getters, with this static data as the fallback so the public
+ * Published content lives in Cloudflare D1 (edited via /admin) as one
+ * JSON document per section. Every section is zod-validated on read;
+ * any missing/invalid section — or no D1 binding at all (local build)
+ * — falls back to the typed static data in `data/*.ts`, so the public
  * site can never break from a bad edit or a database outage.
  *
  * Page components, metadata, and the chatbot knowledge builder all
@@ -42,6 +42,8 @@ export const profileSchema = z.object({
   behance: z.string().url().or(z.literal("")),
   photo: z.string().min(1),
   cv: z.string().min(1),
+  // Set when a CV PDF is uploaded via /admin; cv then resolves to /files/<id>.
+  cvFileId: z.string().min(1).optional(),
   about: z.array(z.string().min(1)).min(1),
   education: z.object({
     degree: z.string().min(1),
@@ -162,47 +164,109 @@ export type SiteContent = {
 };
 
 // ------------------------------------------------------------------
-// Static source (fallback). Phase 2 replaces the internals of
-// getContent() with a D1 read + this fallback on any failure.
+// Sections (one JSON document each in D1 `content_sections`)
 // ------------------------------------------------------------------
 
+export const SECTION_NAMES = [
+  "profile",
+  "experience",
+  "projects",
+  "skills",
+  "achievements",
+  "certifications",
+  "now",
+  "settings",
+] as const;
+export type SectionName = (typeof SECTION_NAMES)[number];
+
+export const sectionSchemas: Record<SectionName, z.ZodTypeAny> = {
+  profile: profileSchema,
+  experience: z.array(experienceSchema),
+  projects: z.array(projectSchema),
+  skills: z.array(skillGroupSchema),
+  achievements: z.array(achievementSchema),
+  certifications: z.array(certificationSchema),
+  now: z.array(nowItemSchema),
+  settings: settingsSchema,
+};
+
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://anjan-portfolio.antudas954.workers.dev";
+
+/** Raw static sections (unfiltered) — fallback and first-setup seed. */
+export function getStaticSections(): Record<SectionName, unknown> {
+  return {
+    profile: staticProfile,
+    experience: staticExperience,
+    projects: staticProjects,
+    skills: staticSkills,
+    achievements: staticAchievements,
+    certifications: staticCertifications,
+    now: staticNowItems,
+    settings: {
+      siteUrl: SITE_URL,
+      nowUpdated: staticNowUpdated,
+      chatbot: { greeting: staticGreeting, suggestions: staticSuggestions, extraInfo: staticExtraInfo },
+    },
+  };
+}
 
 function visibleSorted<T extends { visible: boolean; sortOrder: number }>(items: T[]): T[] {
   return items.filter((i) => i.visible).sort((a, b) => a.sortOrder - b.sortOrder);
 }
 
-function parseStaticContent(): SiteContent {
+function assemble(sections: Record<SectionName, unknown>): SiteContent {
+  const statik = getStaticSections();
+  const parse = <T,>(name: SectionName): T => {
+    const fromDb = sectionSchemas[name].safeParse(sections[name]);
+    if (fromDb.success) return fromDb.data as T;
+    return sectionSchemas[name].parse(statik[name]) as T;
+  };
+  const profile = parse<Profile>("profile");
+  if (profile.cvFileId) profile.cv = `/files/${profile.cvFileId}`;
   return {
-    profile: profileSchema.parse(staticProfile),
+    profile,
     navLinks: z.array(navLinkSchema).parse(staticNavLinks),
-    experience: visibleSorted(z.array(experienceSchema).parse(staticExperience)),
-    projects: visibleSorted(z.array(projectSchema).parse(staticProjects)),
-    skills: visibleSorted(z.array(skillGroupSchema).parse(staticSkills)),
-    achievements: visibleSorted(z.array(achievementSchema).parse(staticAchievements)),
-    certifications: visibleSorted(z.array(certificationSchema).parse(staticCertifications)),
-    nowItems: visibleSorted(z.array(nowItemSchema).parse(staticNowItems)),
-    settings: settingsSchema.parse({
-      siteUrl: SITE_URL,
-      nowUpdated: staticNowUpdated,
-      chatbot: { greeting: staticGreeting, suggestions: staticSuggestions, extraInfo: staticExtraInfo },
-    }),
+    experience: visibleSorted(parse<ExperienceItem[]>("experience")),
+    projects: visibleSorted(parse<ProjectItem[]>("projects")),
+    skills: visibleSorted(parse<SkillGroupItem[]>("skills")),
+    achievements: visibleSorted(parse<Achievement[]>("achievements")),
+    certifications: visibleSorted(parse<Certification[]>("certifications")),
+    nowItems: visibleSorted(parse<NowItem[]>("now")),
+    settings: parse<Settings>("settings"),
   };
 }
 
-let cached: SiteContent | null = null;
-
-export function getContent(): SiteContent {
-  if (!cached) cached = parseStaticContent();
-  return cached;
+/** Static-only content (OG image, build-time metadata fallback). */
+export function getStaticContent(): SiteContent {
+  return assemble(getStaticSections());
 }
 
-export const getProfile = () => getContent().profile;
-export const getNavLinks = () => getContent().navLinks;
-export const getExperience = () => getContent().experience;
-export const getProjects = () => getContent().projects;
-export const getSkills = () => getContent().skills;
-export const getAchievements = () => getContent().achievements;
-export const getCertifications = () => getContent().certifications;
-export const getNowItems = () => getContent().nowItems;
-export const getSettings = () => getContent().settings;
+/**
+ * Published content from D1 with per-section static fallback.
+ * With `preview: true` (admin session only — enforced by the caller)
+ * draft JSON is read instead, falling back to published, then static.
+ */
+export async function getContent(opts?: { preview?: boolean }): Promise<SiteContent> {
+  try {
+    const { getDb } = await import("./db");
+    const db = await getDb();
+    if (!db) return getStaticContent();
+    const { results } = await db
+      .prepare("SELECT section, draft_json, published_json FROM content_sections")
+      .all<{ section: string; draft_json: string | null; published_json: string | null }>();
+    const sections = getStaticSections();
+    for (const row of results) {
+      if (!(SECTION_NAMES as readonly string[]).includes(row.section)) continue;
+      const raw = opts?.preview ? row.draft_json ?? row.published_json : row.published_json;
+      if (!raw) continue;
+      try {
+        sections[row.section as SectionName] = JSON.parse(raw);
+      } catch {
+        /* invalid JSON -> static fallback for that section */
+      }
+    }
+    return assemble(sections);
+  } catch {
+    return getStaticContent();
+  }
+}

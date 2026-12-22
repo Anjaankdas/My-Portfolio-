@@ -1,11 +1,10 @@
 import Image from "next/image";
 import { GraduationCap, Languages } from "lucide-react";
-import { getProfile } from "@/lib/content";
+import type { Profile } from "@/lib/content";
 import { Section } from "./Section";
 import { Reveal } from "./ui";
 
-export function About() {
-  const profile = getProfile();
+export function About({ profile }: { profile: Profile }) {
   const e = profile.education;
   return (
     <Section id="about" index="01" label="About" title="Engineering reliable software from research to production.">

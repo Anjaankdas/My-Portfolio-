@@ -1,0 +1,146 @@
+"use client";
+
+import { useActionState } from "react";
+import {
+  changePasswordAction,
+  loginAction,
+  setupAction,
+  uploadCvAction,
+  uploadProjectImageAction,
+} from "@/app/admin/actions";
+import { StatusMessage, inputCls, labelCls } from "./ui";
+
+const primaryBtn =
+  "inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-signalstrong px-5 text-sm font-semibold text-white hover:opacity-90";
+
+export function LoginForm({ setupDone }: { setupDone: boolean }) {
+  const [state, action] = useActionState(loginAction, {});
+  return (
+    <form action={action} className="space-y-4">
+      {setupDone && (
+        <p role="status" className="rounded-lg border border-signal/50 bg-signalsoft px-4 py-3 text-sm text-ink">
+          Admin account created. Sign in below — and remember to delete the ADMIN_SETUP_CODE secret in Cloudflare.
+        </p>
+      )}
+      <StatusMessage state={state} />
+      <label className="block">
+        <span className={labelCls}>Email</span>
+        <input name="email" type="email" required autoComplete="username" className={inputCls} />
+      </label>
+      <label className="block">
+        <span className={labelCls}>Password</span>
+        <input name="password" type="password" required autoComplete="current-password" className={inputCls} />
+      </label>
+      <button type="submit" className={primaryBtn}>
+        Sign in
+      </button>
+    </form>
+  );
+}
+
+export function SetupForm() {
+  const [state, action] = useActionState(setupAction, {});
+  return (
+    <form action={action} className="space-y-4">
+      <StatusMessage state={state} />
+      <label className="block">
+        <span className={labelCls}>Setup code (from Cloudflare secret)</span>
+        <input name="setupCode" type="password" required autoComplete="off" className={inputCls} />
+      </label>
+      <label className="block">
+        <span className={labelCls}>Admin email</span>
+        <input name="email" type="email" required autoComplete="username" className={inputCls} />
+      </label>
+      <label className="block">
+        <span className={labelCls}>New password (12+ characters)</span>
+        <input name="password" type="password" required autoComplete="new-password" className={inputCls} />
+      </label>
+      <label className="block">
+        <span className={labelCls}>Confirm password</span>
+        <input name="confirm" type="password" required autoComplete="new-password" className={inputCls} />
+      </label>
+      <button type="submit" className={primaryBtn}>
+        Create admin account
+      </button>
+    </form>
+  );
+}
+
+export function CvUploadForm({ csrf }: { csrf: string }) {
+  const [state, action] = useActionState(uploadCvAction, {});
+  return (
+    <form action={action} className="space-y-4">
+      <input type="hidden" name="csrf" value={csrf} />
+      <StatusMessage state={state} />
+      <label className="block">
+        <span className={labelCls}>CV PDF (max 2 MB)</span>
+        <input name="cv" type="file" accept="application/pdf" required className={inputCls} />
+      </label>
+      <button type="submit" className={primaryBtn}>
+        Upload & publish CV
+      </button>
+    </form>
+  );
+}
+
+export function ProjectImageForm({
+  csrf,
+  projects,
+}: {
+  csrf: string;
+  projects: { slug: string; title: string }[];
+}) {
+  const [state, action] = useActionState(uploadProjectImageAction, {});
+  return (
+    <form action={action} className="space-y-4">
+      <input type="hidden" name="csrf" value={csrf} />
+      <StatusMessage state={state} />
+      <label className="block">
+        <span className={labelCls}>Project</span>
+        <select name="slug" className={inputCls}>
+          {projects.map((p) => (
+            <option key={p.slug} value={p.slug}>
+              {p.title}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="block">
+        <span className={labelCls}>Image (PNG/JPEG/WebP/GIF, max 1 MB)</span>
+        <input name="image" type="file" accept="image/png,image/jpeg,image/webp,image/gif" required className={inputCls} />
+      </label>
+      <label className="block">
+        <span className={labelCls}>Alt text (required)</span>
+        <input name="alt" type="text" required className={inputCls} placeholder="Describe the image" />
+      </label>
+      <button type="submit" className={primaryBtn}>
+        Upload image to draft
+      </button>
+    </form>
+  );
+}
+
+export function ChangePasswordForm({ csrf }: { csrf: string }) {
+  const [state, action] = useActionState(changePasswordAction, {});
+  return (
+    <form action={action} className="space-y-4">
+      <input type="hidden" name="csrf" value={csrf} />
+      <StatusMessage state={state} />
+      <label className="block">
+        <span className={labelCls}>Current password</span>
+        <input name="current" type="password" required autoComplete="current-password" className={inputCls} />
+      </label>
+      <label className="block">
+        <span className={labelCls}>New password (12+ characters)</span>
+        <input name="next" type="password" required autoComplete="new-password" className={inputCls} />
+      </label>
+      <label className="block">
+        <span className={labelCls}>Confirm new password</span>
+        <input name="confirm" type="password" required autoComplete="new-password" className={inputCls} />
+      </label>
+      <button type="submit" className={primaryBtn}>
+        Change password
+      </button>
+    </form>
+  );
+}

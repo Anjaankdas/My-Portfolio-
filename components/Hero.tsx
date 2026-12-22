@@ -1,10 +1,9 @@
 import Image from "next/image";
 import { Download, Mail, MapPin } from "lucide-react";
-import { getProfile } from "@/lib/content";
+import type { Profile } from "@/lib/content";
 import { GithubIcon, LinkedinIcon } from "./icons";
 
-export function Hero() {
-  const profile = getProfile();
+export function Hero({ profile }: { profile: Profile }) {
   return (
     <section id="top" className="relative mx-auto max-w-6xl px-4 pb-14 pt-28 sm:px-6 md:pt-32">
       <div className="grid items-center gap-10 lg:grid-cols-[1.25fr_0.75fr]">

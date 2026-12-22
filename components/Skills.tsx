@@ -1,9 +1,8 @@
-import { getSkills } from "@/lib/content";
+import type { SkillGroupItem } from "@/lib/content";
 import { Section } from "./Section";
 import { Reveal } from "./ui";
 
-export function Skills() {
-  const skills = getSkills();
+export function Skills({ skills }: { skills: SkillGroupItem[] }) {
   return (
     <Section
       id="skills"

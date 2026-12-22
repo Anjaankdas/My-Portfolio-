@@ -1,11 +1,15 @@
 import { Award, Cpu, ExternalLink, Trophy } from "lucide-react";
-import { getAchievements, getCertifications } from "@/lib/content";
+import type { Achievement, Certification } from "@/lib/content";
 import { Section } from "./Section";
 import { Reveal } from "./ui";
 
-export function Achievements() {
-  const achievements = getAchievements();
-  const certifications = getCertifications();
+export function Achievements({
+  achievements,
+  certifications,
+}: {
+  achievements: Achievement[];
+  certifications: Certification[];
+}) {
   const competitions = achievements.filter((a) => a.category === "Competition");
   const engineering = achievements.filter((a) => a.category === "Engineering");
   const completedCerts = certifications.filter((c) => c.status === "Completed");

@@ -1,10 +1,8 @@
-import { getNowItems, getSettings } from "@/lib/content";
+import type { NowItem } from "@/lib/content";
 import { Section } from "./Section";
 import { Reveal } from "./ui";
 
-export function Now() {
-  const items = getNowItems();
-  const { nowUpdated } = getSettings();
+export function Now({ items, nowUpdated }: { items: NowItem[]; nowUpdated: string }) {
   return (
     <Section
       id="now"

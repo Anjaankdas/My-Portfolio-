@@ -1,35 +1,37 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/inter";
-import { getProfile, SITE_URL } from "@/lib/content";
+import { getContent, SITE_URL } from "@/lib/content";
 import "./globals.css";
 
-const profile = getProfile();
 const siteUrl = SITE_URL;
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  alternates: { canonical: "/" },
-  title: `${profile.name} — ${profile.headline}`,
-  description: `${profile.name} is a ${profile.headline}. ${profile.tagline}`,
-  keywords: [
-    profile.name,
-    "Software Engineer",
-    "Backend Developer",
-    "Cloud Computing",
-    "AI-Powered Software Systems",
-    "Full-Stack Developer",
-    "Bangladesh",
-  ],
-  authors: [{ name: profile.name }],
-  openGraph: {
+export async function generateMetadata(): Promise<Metadata> {
+  const { profile } = await getContent();
+  return {
+    metadataBase: new URL(siteUrl),
+    alternates: { canonical: "/" },
     title: `${profile.name} — ${profile.headline}`,
-    description: profile.tagline,
-    url: siteUrl,
-    siteName: profile.name,
-    type: "website",
-  },
-  twitter: { card: "summary_large_image", title: `${profile.name} — ${profile.headline}`, description: profile.tagline },
-};
+    description: `${profile.name} is a ${profile.headline}. ${profile.tagline}`,
+    keywords: [
+      profile.name,
+      "Software Engineer",
+      "Backend Developer",
+      "Cloud Computing",
+      "AI-Powered Software Systems",
+      "Full-Stack Developer",
+      "Bangladesh",
+    ],
+    authors: [{ name: profile.name }],
+    openGraph: {
+      title: `${profile.name} — ${profile.headline}`,
+      description: profile.tagline,
+      url: siteUrl,
+      siteName: profile.name,
+      type: "website",
+    },
+    twitter: { card: "summary_large_image", title: `${profile.name} — ${profile.headline}`, description: profile.tagline },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: [
@@ -41,7 +43,8 @@ export const viewport: Viewport = {
 // Theme: previously chosen theme, otherwise formal navy dark
 const themeScript = `try{var t=localStorage.getItem('theme');if(t==='light'){document.documentElement.setAttribute('data-theme','light')}}catch(e){}`;
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const { profile } = await getContent();
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Person",

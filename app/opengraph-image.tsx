@@ -1,8 +1,8 @@
 import { ImageResponse } from "next/og";
-import { getProfile } from "@/lib/content";
+import { getStaticContent } from "@/lib/content";
 
 // Preview image shown when the portfolio link is shared.
-const profile = getProfile();
+const profile = getStaticContent().profile;
 export const alt = `${profile.name} — ${profile.headline}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";

@@ -10,9 +10,21 @@ import { Section } from "@/components/Section";
 import { ContactForm } from "@/components/Contact";
 import { ChatBotLazy } from "@/components/ChatBotLazy";
 import { getContent } from "@/lib/content";
+import { getSession } from "@/lib/auth";
 
-export default function Home() {
-  const { profile, navLinks, settings } = getContent();
+// Published content comes from D1; render per-request so admin
+// publishes (and ?preview=1 drafts for the signed-in admin) show at once.
+export const dynamic = "force-dynamic";
+
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ preview?: string }>;
+}) {
+  const { preview } = await searchParams;
+  const previewing = preview === "1" && (await getSession()) !== null;
+  const content = await getContent({ preview: previewing });
+  const { profile, navLinks, settings } = content;
   return (
     <>
       <a
@@ -21,15 +33,21 @@ export default function Home() {
       >
         Skip to content
       </a>
+      {previewing && (
+        <div className="fixed inset-x-0 top-0 z-[60] bg-amber px-4 py-2 text-center text-sm font-semibold text-black">
+          Draft preview — visitors see the published version.{" "}
+          <a href="/admin" className="underline">Back to admin</a>
+        </div>
+      )}
       <Navbar navLinks={navLinks} profile={profile} />
       <main>
-        <Hero />
-        <About />
-        <Experience />
-        <Projects />
-        <Skills />
-        <Now />
-        <Achievements />
+        <Hero profile={profile} />
+        <About profile={profile} />
+        <Experience experience={content.experience} />
+        <Projects projects={content.projects} />
+        <Skills skills={content.skills} />
+        <Now items={content.nowItems} nowUpdated={settings.nowUpdated} />
+        <Achievements achievements={content.achievements} certifications={content.certifications} />
         <Section id="contact" index="07" label="Contact" title="Get in touch">
           <ContactForm profile={profile} />
         </Section>

@@ -1,12 +1,11 @@
 import Image from "next/image";
 import { ExternalLink } from "lucide-react";
-import { getProjects } from "@/lib/content";
+import type { ProjectItem } from "@/lib/content";
 import { Section } from "./Section";
 import { Reveal } from "./ui";
 import { GithubIcon } from "./icons";
 
-export function Projects() {
-  const projects = getProjects();
+export function Projects({ projects }: { projects: ProjectItem[] }) {
   return (
     <Section
       id="projects"

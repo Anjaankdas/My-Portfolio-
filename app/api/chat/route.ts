@@ -1,4 +1,5 @@
 import { buildSystemPrompt } from "@/lib/knowledge";
+import { getContent } from "@/lib/content";
 import { checkRateLimit } from "@/lib/ratelimit";
 
 export const runtime = "nodejs";
@@ -39,7 +40,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const system = buildSystemPrompt();
+  const system = buildSystemPrompt(await getContent());
 
   // ---- Gemini আগে, ব্যর্থ হলে Groq ----
   const providers = [streamGemini, streamGroq];
