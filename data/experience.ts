@@ -4,6 +4,9 @@
 // ============================================================
 
 export type Experience = {
+  slug: string;
+  sortOrder: number;
+  visible: boolean;
   role: string;
   company: string;
   period: string;
@@ -16,6 +19,9 @@ export type Experience = {
 
 export const experience: Experience[] = [
   {
+    slug: "fixensy-rd-engineer",
+    sortOrder: 1,
+    visible: true,
     role: "R&D Engineer",
     company: "Fixensy · Infrastructure & Platform",
     period: "Oct 2026 — Present",
@@ -27,9 +33,12 @@ export const experience: Experience[] = [
       "Designing secure backend architecture, authentication flows, and audit logging.",
       "Conducting technical research and competitive analysis to guide new product features.",
     ],
-    tags: ["AI / LLM", "Backend", "Security", "Research"],
+    tags: ["Python", "FastAPI", "React", "PostgreSQL", "Redis", "LLM Integration", "Backend Security"],
   },
   {
+    slug: "reviewdibo-creative-lead",
+    sortOrder: 2,
+    visible: true,
     role: "Creative Lead",
     company: "ReviewDibo",
     period: "Aug 2026 — Present",
@@ -41,6 +50,9 @@ export const experience: Experience[] = [
     tags: ["Creative Direction", "Design", "Digital Content"],
   },
   {
+    slug: "chorcha-data-entry",
+    sortOrder: 3,
+    visible: true,
     role: "Data Entry Associate",
     company: "Chorcha",
     period: "2025",

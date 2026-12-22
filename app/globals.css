@@ -1,44 +1,44 @@
 @import "tailwindcss";
 
-/* ============ THEME TOKENS ("The Engineer's Lab") ============ */
+/* ============ THEME TOKENS — Formal Navy Professional ============
+   Deep navy + charcoal/slate, steel-blue accent, high contrast.
+   No green/teal/cyan. Matches the CV palette. */
 :root {
   --font-inter: "Inter Variable";
-  --font-grotesk: "Space Grotesk Variable";
-  --font-mono-jb: "JetBrains Mono Variable";
-  --bg: #0b1120;
-  --bg-2: #0f172a;
-  --panel: #111a2e;
-  --panel-2: #16223b;
-  --line: rgba(148, 163, 184, 0.14);
-  --line-strong: rgba(148, 163, 184, 0.26);
-  --grid: rgba(34, 211, 238, 0.028);
-  --text: #e2e8f0;
-  --muted: #94a3b8;
-  --signal: #22d3ee;
-  --signal-soft: rgba(34, 211, 238, 0.1);
-  --amber: #f59e0b;
-  --amber-soft: rgba(245, 158, 11, 0.12);
-  --ok: #34d399;
-  --shadow: 0 8px 30px -12px rgba(0, 0, 0, 0.45);
+  --bg: #0a1220;
+  --bg-2: #0e1830;
+  --panel: #101c33;
+  --panel-2: #16233d;
+  --line: rgba(148, 163, 184, 0.16);
+  --line-strong: rgba(148, 163, 184, 0.3);
+  --text: #f1f5f9;
+  --muted: #a8b6c8;
+  --signal: #7fb0f5;
+  --signal-strong: #2f5fb3;
+  --signal-soft: rgba(127, 176, 245, 0.12);
+  --amber: #d9b45b;
+  --amber-soft: rgba(217, 180, 91, 0.12);
+  --ok: #7fb0f5;
+  --shadow: 0 10px 30px -14px rgba(0, 0, 0, 0.55);
   color-scheme: dark;
 }
 
 :root[data-theme="light"] {
-  --bg: #f8fafc;
-  --bg-2: #eef2f7;
+  --bg: #f7f9fc;
+  --bg-2: #edf1f7;
   --panel: #ffffff;
   --panel-2: #f1f5f9;
-  --line: rgba(15, 23, 42, 0.1);
-  --line-strong: rgba(15, 23, 42, 0.2);
-  --grid: rgba(8, 145, 178, 0.045);
-  --text: #0f172a;
-  --muted: #475569;
-  --signal: #0e7490;
-  --signal-soft: rgba(14, 116, 144, 0.09);
-  --amber: #b45309;
-  --amber-soft: rgba(180, 83, 9, 0.09);
-  --ok: #047857;
-  --shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.12);
+  --line: rgba(15, 35, 66, 0.12);
+  --line-strong: rgba(15, 35, 66, 0.24);
+  --text: #0c1a30;
+  --muted: #3f5069;
+  --signal: #1d4f9c;
+  --signal-strong: #173f7d;
+  --signal-soft: rgba(29, 79, 156, 0.09);
+  --amber: #8a6d1f;
+  --amber-soft: rgba(138, 109, 31, 0.1);
+  --ok: #1d4f9c;
+  --shadow: 0 10px 26px -14px rgba(12, 26, 48, 0.18);
   color-scheme: light;
 }
 
@@ -52,59 +52,47 @@
   --color-ink: var(--text);
   --color-muted: var(--muted);
   --color-signal: var(--signal);
+  --color-signalstrong: var(--signal-strong);
   --color-signalsoft: var(--signal-soft);
   --color-amber: var(--amber);
   --color-ambersoft: var(--amber-soft);
   --color-ok: var(--ok);
   --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-display: var(--font-grotesk), var(--font-inter), system-ui, sans-serif;
-  --font-mono: var(--font-mono-jb), ui-monospace, monospace;
+  --font-display: var(--font-inter), system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 80px;
+  scroll-padding-top: 84px;
 }
 
 body {
   background-color: var(--bg);
   color: var(--text);
-  background-image:
-    linear-gradient(var(--grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 32px 32px;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
 
 ::selection {
-  background: var(--signal);
-  color: var(--bg);
+  background: var(--signal-strong);
+  color: #ffffff;
 }
 
 /* ============ COMPONENT HELPERS ============ */
 .panel {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 10px;
   box-shadow: var(--shadow);
 }
 
-.mono-label {
-  font-family: var(--font-mono);
+.eyebrow {
   font-size: 0.75rem;
-  letter-spacing: 0.08em;
+  font-weight: 600;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--signal);
-}
-
-/* Status indicator dot */
-.led {
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: var(--ok);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 20%, transparent);
 }
 
 /* Clean technical skill badge */
@@ -118,11 +106,11 @@ body {
   color: var(--signal);
 }
 
-/* Reveal on scroll */
+/* Reveal on scroll (noscript fallback in layout keeps content visible) */
 .reveal {
   opacity: 0;
-  transform: translateY(12px);
-  transition: opacity 0.45s ease, transform 0.45s ease;
+  transform: translateY(10px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
 }
 .reveal.is-visible {
   opacity: 1;
@@ -133,11 +121,6 @@ body {
 .trace {
   height: 1px;
   background: var(--line);
-}
-
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

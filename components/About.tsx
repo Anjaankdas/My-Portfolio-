@@ -1,10 +1,11 @@
 import Image from "next/image";
 import { GraduationCap, Languages } from "lucide-react";
-import { profile } from "@/data/profile";
+import { getProfile } from "@/lib/content";
 import { Section } from "./Section";
 import { Reveal } from "./ui";
 
 export function About() {
+  const profile = getProfile();
   const e = profile.education;
   return (
     <Section id="about" index="01" label="About" title="Engineering reliable software from research to production.">
@@ -16,7 +17,7 @@ export function About() {
             </div>
             <div className="border-t border-line px-4 py-3">
               <p className="font-display font-semibold">{profile.name}</p>
-              <p className="mt-0.5 font-mono text-xs text-signal">{profile.role}</p>
+              <p className="mt-0.5 text-xs font-medium text-signal">{profile.headline}</p>
             </div>
           </div>
         </Reveal>
@@ -32,17 +33,17 @@ export function About() {
 
           <div className="mt-8 grid gap-4 sm:grid-cols-2">
             <div className="panel p-5">
-              <div className="mb-2.5 flex items-center gap-2 mono-label">
+              <div className="mb-2.5 flex items-center gap-2 eyebrow">
                 <GraduationCap className="h-4 w-4" /> Education
               </div>
               <p className="font-medium text-ink">{e.degree}</p>
               <p className="mt-0.5 text-sm text-muted">{e.institution}</p>
-              <p className="mt-2 font-mono text-xs text-muted">
+              <p className="mt-2 text-xs text-muted">
                 {e.year} · <span className="text-ink">{e.result}</span>
               </p>
             </div>
             <div className="panel p-5">
-              <div className="mb-2.5 flex items-center gap-2 mono-label">
+              <div className="mb-2.5 flex items-center gap-2 eyebrow">
                 <Languages className="h-4 w-4" /> Languages
               </div>
               <ul className="space-y-1.5 text-sm text-ink">

@@ -5,7 +5,7 @@
 
 export const extraInfo = `
 - Anjan is focused on Software Engineering, Backend Development, Cloud Computing, AI-powered software systems, and Full-Stack Development.
-- He is training in AWS Cloud Computing with Japanese language study (JLPT N5 target) at Varendra University.
+- Since December 2026 he is training in AWS Cloud Computing with Japanese language study (JLPT N5 target) at Varendra University, and preparing for IELTS (exam planned March-April 2027).
 - He also has secondary experience in creative/design work as Creative Lead at ReviewDibo.
 - He prefers being contacted by email or via the Contact section.
 `;

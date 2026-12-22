@@ -1,8 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { Bot, Send, X, Terminal } from "lucide-react";
-import { greeting, suggestions } from "@/data/chatbot";
+import { Bot, MessageCircle, Send, X } from "lucide-react";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
@@ -55,7 +54,7 @@ function Markdown({ text }: { text: string }) {
   );
 }
 
-export function ChatBot() {
+export function ChatBot({ greeting, suggestions }: { greeting: string; suggestions: string[] }) {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -118,10 +117,10 @@ export function ChatBot() {
       {!open && (
         <button
           onClick={() => setOpen(true)}
-          className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full border border-[var(--signal)] bg-panel px-4 py-3 font-mono text-sm text-signal shadow-[0_0_24px_-4px_var(--signal)] transition-transform hover:-translate-y-0.5"
+          className="fixed bottom-5 right-5 z-40 inline-flex min-h-11 items-center gap-2 rounded-full bg-signalstrong px-4 py-3 text-sm font-semibold text-white shadow-lg transition-transform hover:-translate-y-0.5"
           aria-label="Open chat: ask about Anjan"
         >
-          <Terminal className="h-4 w-4" />
+          <MessageCircle className="h-4 w-4" aria-hidden />
           <span>Ask about me</span>
         </button>
       )}
@@ -132,16 +131,12 @@ export function ChatBot() {
           role="dialog"
           aria-label="Chat with Anjan's assistant"
         >
-          {/* terminal title bar */}
           <div className="flex items-center justify-between border-b border-line bg-bg2 px-4 py-2.5">
-            <div className="flex items-center gap-2">
-              <span className="h-3 w-3 rounded-full bg-[#ff5f57]" aria-hidden />
-              <span className="h-3 w-3 rounded-full bg-[#febc2e]" aria-hidden />
-              <span className="h-3 w-3 rounded-full bg-[#28c840]" aria-hidden />
-              <span className="ml-2 font-mono text-xs text-muted">anjan@lab:~ ask</span>
-            </div>
-            <button onClick={() => setOpen(false)} aria-label="Close chat" className="text-muted hover:text-ink">
-              <X className="h-4 w-4" />
+            <p className="flex items-center gap-2 text-sm font-semibold">
+              <Bot className="h-4.5 w-4.5 text-signal" aria-hidden /> Ask about Anjan
+            </p>
+            <button onClick={() => setOpen(false)} aria-label="Close chat" className="grid h-10 w-10 place-items-center rounded-md text-muted transition-colors hover:text-ink">
+              <X className="h-4 w-4" aria-hidden />
             </button>
           </div>
 
@@ -157,7 +152,7 @@ export function ChatBot() {
                   <button
                     key={s}
                     onClick={() => ask(s)}
-                    className="rounded-md border border-line px-2.5 py-1.5 text-left text-xs text-muted transition-colors hover:border-[var(--signal)] hover:text-signal"
+                    className="min-h-10 rounded-md border border-line px-2.5 py-1.5 text-left text-xs text-muted transition-colors hover:border-[var(--signal)] hover:text-signal"
                   >
                     {s}
                   </button>
@@ -167,9 +162,8 @@ export function ChatBot() {
 
             {msgs.map((m, i) =>
               m.role === "user" ? (
-                <div key={i} className="font-mono text-[13px]">
-                  <span className="text-signal">$ </span>
-                  <span>{m.content}</span>
+                <div key={i} className="flex justify-end">
+                  <p className="max-w-[85%] rounded-2xl rounded-br-md bg-signalstrong px-3.5 py-2.5 text-white">{m.content}</p>
                 </div>
               ) : (
                 <div key={i} className="flex gap-2.5">
@@ -188,7 +182,6 @@ export function ChatBot() {
 
           <form onSubmit={onSubmit} className="border-t border-line p-3">
             <div className="flex items-center gap-2 rounded-lg border border-line bg-bg2 px-3 focus-within:border-[var(--signal)]">
-              <span className="font-mono text-signal">$</span>
               <input
                 ref={inputRef}
                 value={input}
@@ -198,11 +191,11 @@ export function ChatBot() {
                 aria-label="Your question"
                 disabled={busy}
               />
-              <button type="submit" disabled={busy || !input.trim()} aria-label="Send" className="text-signal disabled:opacity-40">
+              <button type="submit" disabled={busy || !input.trim()} aria-label="Send" className="grid h-10 w-10 shrink-0 place-items-center rounded-md text-signal transition-colors hover:bg-signalsoft disabled:opacity-40">
                 <Send className="h-4 w-4" />
               </button>
             </div>
-            <p className="mt-1.5 text-right font-mono text-[10px] text-muted">
+            <p className="mt-1.5 text-right text-[10px] text-muted">
               {input.length}/{MAX} · AI can make mistakes
             </p>
           </form>

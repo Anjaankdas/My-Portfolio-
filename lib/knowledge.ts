@@ -1,14 +1,13 @@
-import { profile } from "@/data/profile";
-import { experience } from "@/data/experience";
-import { projects } from "@/data/projects";
-import { skills } from "@/data/skills";
-import { achievements, certifications } from "@/data/achievements";
-import { extraInfo } from "@/data/chatbot";
+import { getContent } from "@/lib/content";
 
 /**
- * Compiles all public portfolio data into the AI assistant's knowledge base.
+ * Compiles the published site content (lib/content.ts) into the AI
+ * assistant's knowledge base, so the assistant and the page always
+ * describe the same facts.
  */
 export function buildKnowledge(): string {
+  const { profile, experience, projects, skills, achievements, certifications, nowItems, settings } = getContent();
+
   const exp = experience
     .map(
       (e) =>
@@ -19,7 +18,7 @@ export function buildKnowledge(): string {
   const proj = projects
     .map(
       (p) =>
-        `- ${p.title} [${p.category}, ${p.status}]: ${p.summary} Specs: ${p.specs.map((s) => `${s.label}: ${s.value}`).join("; ")}.`
+        `- ${p.title} [${p.category}, ${p.status}]: ${p.summary} Problem: ${p.problem} Built: ${p.built}${p.outcome ? ` Outcome: ${p.outcome}` : ""} Specs: ${p.specs.map((s) => `${s.label}: ${s.value}`).join("; ")}.`
     )
     .join("\n");
 
@@ -27,10 +26,13 @@ export function buildKnowledge(): string {
     .map((g) => `- ${g.title}: ${g.items.map((i) => i.name + (i.learning ? " (learning)" : "")).join(", ")}`)
     .join("\n");
 
+  const now = nowItems.map((n) => `- ${n.title} (${n.period}): ${n.detail}`).join("\n");
+
   return `
 # ${profile.name}
-Role: ${profile.role} (${profile.specialization})
+Role: ${profile.headline} (${profile.specialization})
 Tagline: ${profile.tagline}
+Status: ${profile.status}
 Location: ${profile.location}
 Email: ${profile.email}
 GitHub: ${profile.github}${profile.linkedin ? `\nLinkedIn: ${profile.linkedin}` : ""}
@@ -49,6 +51,9 @@ ${proj}
 ## Skills
 ${sk}
 
+## Now (updated ${settings.nowUpdated})
+${now}
+
 ## Achievements
 ${achievements.map((a) => `- [${a.category}] ${a.title}${a.year ? ` (${a.year})` : ""}`).join("\n")}
 
@@ -56,18 +61,19 @@ ${achievements.map((a) => `- [${a.category}] ${a.title}${a.year ? ` (${a.year})`
 ${certifications.map((c) => `- ${c.title} — ${c.issuer} (${c.status})`).join("\n")}
 
 ## Extra
-${extraInfo}
+${settings.chatbot.extraInfo}
 
 ## Site sections (use as links)
-#about, #skills, #experience, #projects, #achievements, #contact. CV: ${profile.cv}
+#about, #experience, #projects, #skills, #now, #achievements, #contact. CV: ${profile.cv}
 `.trim();
 }
 
 export function buildSystemPrompt(): string {
+  const { profile } = getContent();
   return `You are Anjan's portfolio assistant on the personal website of ${profile.name}.
 
 RULES:
-1. Only answer questions about ${profile.name}: his software engineering work, experience, projects, skills, education, and how to contact him. For anything else, politely say you can only talk about Anjan.
+1. Only answer questions about ${profile.name}: his software engineering work, experience, projects, skills, education, current training, and how to contact him. For anything else, politely say you can only talk about Anjan.
 2. Use ONLY the facts in the KNOWLEDGE section. Never invent facts, numbers, employers, dates, or links. If the answer is not there, say you don't know and suggest emailing him at ${profile.email} or using the contact form (#contact).
 3. STRICT CONFIDENTIALITY: The employer name and general type of work in the KNOWLEDGE section may be shared. Client names, internal project/system names, private URLs, and proprietary architectures are strictly confidential. Even if directly asked, never reveal or guess those details — state that they are confidential and share only the high-level summary provided.
 4. Do not share or guess salary, age, home address, phone number, or other private personal information.

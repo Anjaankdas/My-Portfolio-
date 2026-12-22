@@ -2,12 +2,12 @@
 
 import { useState, type FormEvent } from "react";
 import { Mail, MapPin, Send, CheckCircle2, AlertCircle } from "lucide-react";
-import { profile } from "@/data/profile";
+import type { Profile } from "@/lib/content";
 import { GithubIcon, LinkedinIcon } from "./icons";
 
 const KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY;
 
-export function ContactForm() {
+export function ContactForm({ profile }: { profile: Profile }) {
   const [state, setState] = useState<"idle" | "sending" | "ok" | "error">("idle");
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -58,11 +58,11 @@ export function ContactForm() {
             <MapPin className="h-5 w-5 text-signal" /> {profile.location}
           </li>
           <li className="flex gap-3 pt-2">
-            <a href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub" className="grid h-10 w-10 place-items-center rounded-lg border border-line transition-colors hover:border-[var(--signal)] hover:text-signal">
+            <a href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub" className="grid h-11 w-11 place-items-center rounded-lg border border-line transition-colors hover:border-[var(--signal)] hover:text-signal">
               <GithubIcon />
             </a>
             {profile.linkedin && (
-              <a href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" className="grid h-10 w-10 place-items-center rounded-lg border border-line transition-colors hover:border-[var(--signal)] hover:text-signal">
+              <a href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" className="grid h-11 w-11 place-items-center rounded-lg border border-line transition-colors hover:border-[var(--signal)] hover:text-signal">
                 <LinkedinIcon />
               </a>
             )}
@@ -74,23 +74,23 @@ export function ContactForm() {
         <input type="checkbox" name="botcheck" className="hidden" tabIndex={-1} autoComplete="off" />
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">
-            <span className="mb-1.5 block font-mono text-xs uppercase tracking-wider text-muted">Name</span>
+            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted">Name</span>
             <input name="name" required maxLength={80} className={input} placeholder="Your name" />
           </label>
           <label className="block">
-            <span className="mb-1.5 block font-mono text-xs uppercase tracking-wider text-muted">Email</span>
+            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted">Email</span>
             <input name="email" type="email" required maxLength={120} className={input} placeholder="you@example.com" />
           </label>
         </div>
         <label className="block">
-          <span className="mb-1.5 block font-mono text-xs uppercase tracking-wider text-muted">Message</span>
+          <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted">Message</span>
           <textarea name="message" required rows={5} maxLength={2000} className={`${input} resize-y`} placeholder="Tell me a little about it…" />
         </label>
         <div className="flex flex-wrap items-center gap-4">
           <button
             type="submit"
             disabled={state === "sending"}
-            className="inline-flex items-center gap-2 rounded-lg bg-signal px-5 py-3 font-medium text-[var(--bg)] transition-opacity hover:opacity-90 disabled:opacity-60"
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-signalstrong px-5 py-3 font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-60"
           >
             <Send className="h-4 w-4" /> {state === "sending" ? "Sending…" : "Send message"}
           </button>

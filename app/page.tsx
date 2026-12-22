@@ -1,45 +1,48 @@
 import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
 import { About } from "@/components/About";
-import { Skills } from "@/components/Skills";
 import { Experience } from "@/components/Experience";
 import { Projects } from "@/components/Projects";
+import { Skills } from "@/components/Skills";
+import { Now } from "@/components/Now";
 import { Achievements } from "@/components/Achievements";
 import { Section } from "@/components/Section";
 import { ContactForm } from "@/components/Contact";
-import { ChatBot } from "@/components/ChatBot";
-import { profile } from "@/data/profile";
+import { ChatBotLazy } from "@/components/ChatBotLazy";
+import { getContent } from "@/lib/content";
 
 export default function Home() {
+  const { profile, navLinks, settings } = getContent();
   return (
     <>
       <a
         href="#about"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-signal focus:px-3 focus:py-2 focus:text-[var(--bg)]"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-signalstrong focus:px-3 focus:py-2 focus:text-white"
       >
         Skip to content
       </a>
-      <Navbar />
+      <Navbar navLinks={navLinks} profile={profile} />
       <main>
         <Hero />
         <About />
-        <Skills />
         <Experience />
         <Projects />
+        <Skills />
+        <Now />
         <Achievements />
-        <Section id="contact" index="06" label="Contact" title="Get in touch">
-          <ContactForm />
+        <Section id="contact" index="07" label="Contact" title="Get in touch">
+          <ContactForm profile={profile} />
         </Section>
       </main>
       <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-8 font-mono text-xs text-muted sm:flex-row sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-8 text-xs text-muted sm:flex-row sm:px-6">
           <span>
-            © {new Date().getFullYear()} {profile.name}
+            © {new Date().getFullYear()} {profile.name} · {profile.location}
           </span>
-          <span>Built with Next.js &amp; TypeScript</span>
+          <span>Built with Next.js &amp; TypeScript · Hosted on Cloudflare</span>
         </div>
       </footer>
-      <ChatBot />
+      <ChatBotLazy greeting={settings.chatbot.greeting} suggestions={settings.chatbot.suggestions} />
     </>
   );
 }

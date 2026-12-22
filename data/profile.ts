@@ -6,12 +6,23 @@ export const profile = {
   name: "Anjan Kumar Das",
   shortName: "Anjan",
   role: "Software Engineer",
+  headline: "Software Engineer — Backend & Cloud Computing",
   specialization: "Backend & Cloud Computing · AI-Powered Software Systems",
   tagline:
     "I design, build, and test reliable backend architectures, full-stack applications, and AI-powered software systems.",
 
-  // Hero status indicator
+  // Hero status line (accurate current role; no availability claim)
   status: "R&D Engineer at Fixensy · Backend & Cloud Computing",
+
+  // Honest proof strip shown in the hero — verified facts only.
+  proofStrip: [
+    "B.Sc. CSE 2026",
+    "CGPA 3.60 / 4.00",
+    "R&D Engineer at Fixensy",
+    "Creative Lead at ReviewDibo",
+    "AWS Cloud training in progress",
+    "Japanese JLPT N5 target",
+  ],
 
   location: "Rajshahi, Bangladesh",
   email: "antudas954@gmail.com",
@@ -42,9 +53,10 @@ export const profile = {
 
 export const navLinks = [
   { href: "#about", label: "About" },
-  { href: "#skills", label: "Skills" },
   { href: "#experience", label: "Experience" },
   { href: "#projects", label: "Projects" },
+  { href: "#skills", label: "Skills" },
+  { href: "#now", label: "Now" },
   { href: "#achievements", label: "Achievements" },
   { href: "#contact", label: "Contact" },
 ];

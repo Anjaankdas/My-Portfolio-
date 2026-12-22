@@ -1,59 +1,89 @@
+import Image from "next/image";
 import { Download, Mail, MapPin } from "lucide-react";
-import { profile } from "@/data/profile";
-import { RnDPipeline } from "./RnDPipeline";
+import { getProfile } from "@/lib/content";
 import { GithubIcon, LinkedinIcon } from "./icons";
 
 export function Hero() {
+  const profile = getProfile();
   return (
-    <section id="top" className="relative mx-auto flex min-h-[calc(100svh-4rem)] max-w-6xl items-center px-4 pb-16 pt-28 sm:px-6">
-      <div className="grid w-full items-center gap-12 lg:grid-cols-[1.15fr_1fr]">
+    <section id="top" className="relative mx-auto max-w-6xl px-4 pb-14 pt-28 sm:px-6 md:pt-32">
+      <div className="grid items-center gap-10 lg:grid-cols-[1.25fr_0.75fr]">
         <div>
-          <div className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-line bg-panel px-3.5 py-1.5 font-mono text-xs text-muted">
-            <span className="led" aria-hidden />
-            {profile.status}
-          </div>
-
-          <h1 className="font-display text-4xl font-bold leading-[1.06] tracking-tight sm:text-5xl lg:text-6xl">
+          <p className="eyebrow">{profile.status}</p>
+          <h1 className="mt-4 font-display text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl">
             {profile.name}
           </h1>
-          <p className="mt-3 font-display text-xl font-semibold text-signal sm:text-2xl">{profile.role}</p>
-          <p className="mt-1.5 font-mono text-xs tracking-wide text-muted sm:text-sm">{profile.specialization}</p>
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">{profile.tagline}</p>
+          <p className="mt-3 font-display text-xl font-semibold text-signal sm:text-2xl">{profile.headline}</p>
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-muted sm:text-lg">{profile.tagline}</p>
+          <p className="mt-4 inline-flex items-center gap-1.5 text-sm text-muted">
+            <MapPin className="h-4 w-4 text-signal" aria-hidden /> {profile.location}
+          </p>
 
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-7 flex flex-wrap gap-3">
             <a
               href={profile.cv}
               download
-              className="inline-flex items-center gap-2 rounded-lg bg-signal px-5 py-2.5 text-sm font-semibold text-[var(--bg)] transition-opacity hover:opacity-90"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-signalstrong px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
             >
-              <Download className="h-4 w-4" /> Download CV
+              <Download className="h-4 w-4" aria-hidden /> Download CV
             </a>
             <a
               href="#contact"
-              className="inline-flex items-center gap-2 rounded-lg border border-linestrong px-5 py-2.5 text-sm font-medium transition-colors hover:border-[var(--signal)] hover:text-signal"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-linestrong px-5 py-2.5 text-sm font-medium transition-colors hover:border-[var(--signal)] hover:text-signal"
             >
-              <Mail className="h-4 w-4" /> Contact Me
+              <Mail className="h-4 w-4" aria-hidden /> Contact
             </a>
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center gap-4 text-muted">
-            <span className="inline-flex items-center gap-1.5 font-mono text-xs">
-              <MapPin className="h-3.5 w-3.5 text-signal" /> {profile.location}
-            </span>
-            <span className="h-4 w-px bg-[var(--line-strong)]" aria-hidden />
-            <a href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub" className="transition-colors hover:text-signal">
-              <GithubIcon />
-            </a>
-            {profile.linkedin && (
-              <a href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" className="transition-colors hover:text-signal">
-                <LinkedinIcon />
+          <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium" aria-label="Profile links">
+            <li>
+              <a href={profile.github} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-2 text-muted transition-colors hover:text-signal">
+                <GithubIcon className="h-4.5 w-4.5" /> GitHub
               </a>
+            </li>
+            {profile.linkedin && (
+              <li>
+                <a href={profile.linkedin} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-2 text-muted transition-colors hover:text-signal">
+                  <LinkedinIcon className="h-4.5 w-4.5" /> LinkedIn
+                </a>
+              </li>
             )}
-          </div>
+            <li>
+              <a href={`mailto:${profile.email}`} className="inline-flex min-h-10 items-center gap-2 text-muted transition-colors hover:text-signal">
+                <Mail className="h-4.5 w-4.5" aria-hidden /> Email
+              </a>
+            </li>
+          </ul>
         </div>
 
-        <RnDPipeline />
+        <div className="panel mx-auto w-full max-w-[300px] overflow-hidden lg:mx-0 lg:justify-self-end">
+          <div className="relative aspect-[301/324] w-full bg-bg2">
+            <Image
+              src={profile.photo}
+              alt={`Portrait of ${profile.name}`}
+              fill
+              sizes="300px"
+              className="object-cover"
+              priority
+            />
+          </div>
+          <div className="border-t border-line px-4 py-3">
+            <p className="font-display font-semibold">{profile.name}</p>
+            <p className="mt-0.5 text-xs font-medium text-signal">{profile.headline}</p>
+          </div>
+        </div>
       </div>
+
+      <ul
+        className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-[10px] border border-line bg-[var(--line)] md:grid-cols-3 xl:grid-cols-6"
+        aria-label="Profile highlights"
+      >
+        {profile.proofStrip.map((item) => (
+          <li key={item} className="bg-panel px-4 py-3.5 text-center text-[13px] font-medium leading-snug">
+            {item}
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

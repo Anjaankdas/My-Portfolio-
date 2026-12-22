@@ -21,8 +21,8 @@ export function Section({
       <Reveal>
         <div className="mb-10 md:mb-12">
           <div className="flex items-center gap-3">
-            <span className="mono-label whitespace-nowrap">
-              // {index} — {label}
+            <span className="eyebrow whitespace-nowrap">
+              {index} · {label}
             </span>
             <span className="trace flex-1" aria-hidden />
           </div>

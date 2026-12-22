@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { Menu, X, Moon, Sun, Download } from "lucide-react";
-import { navLinks, profile } from "@/data/profile";
+import type { NavLink, Profile } from "@/lib/content";
 
-export function Navbar() {
+export function Navbar({ navLinks, profile }: { navLinks: NavLink[]; profile: Profile }) {
   const [open, setOpen] = useState(false);
   const [progress, setProgress] = useState(0);
   const [active, setActive] = useState("");
@@ -51,11 +51,9 @@ export function Navbar() {
   return (
     <header className="fixed inset-x-0 top-0 z-40 border-b border-line bg-[color-mix(in_srgb,var(--bg)_82%,transparent)] backdrop-blur-md">
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6" aria-label="Main">
-        <a href="#top" className="flex items-center gap-2 font-mono text-sm font-semibold tracking-wider">
-          <span className="grid h-8 w-8 place-items-center rounded-md border border-[var(--signal)] text-signal">AK</span>
-          <span className="hidden sm:inline">
-            anjan<span className="text-signal">.lab</span>
-          </span>
+        <a href="#top" className="flex min-h-10 items-center gap-2.5 text-sm font-semibold tracking-tight">
+          <span className="grid h-9 w-9 place-items-center rounded-md bg-signalstrong text-white">AK</span>
+          <span className="hidden sm:inline">{profile.name}</span>
         </a>
 
         <ul className="hidden items-center gap-0.5 lg:gap-1 md:flex">
@@ -65,7 +63,7 @@ export function Navbar() {
               <li key={l.href}>
                 <a
                   href={l.href}
-                  className={`rounded-md px-2 py-2 font-mono text-xs uppercase tracking-wider transition-colors lg:px-3 ${
+                  className={`inline-flex min-h-10 items-center rounded-md px-2 py-2 text-[13px] font-medium transition-colors lg:px-3 ${
                     isActive ? "text-signal" : "text-muted hover:text-ink"
                   }`}
                 >
@@ -80,14 +78,14 @@ export function Navbar() {
           <button
             onClick={toggleTheme}
             aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-            className="grid h-9 w-9 place-items-center rounded-md border border-line text-muted transition-colors hover:border-[var(--signal)] hover:text-signal"
+            className="grid h-10 w-10 place-items-center rounded-md border border-line text-muted transition-colors hover:border-[var(--signal)] hover:text-signal"
           >
             {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
           <a
             href={profile.cv}
             download
-            className="hidden items-center gap-2 rounded-md bg-signal px-3 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--bg)] transition-opacity hover:opacity-90 sm:inline-flex"
+            className="hidden min-h-10 items-center gap-2 rounded-md bg-signalstrong px-3.5 py-2 text-[13px] font-semibold text-white transition-opacity hover:opacity-90 sm:inline-flex"
           >
             <Download className="h-3.5 w-3.5" /> CV
           </a>
@@ -95,7 +93,7 @@ export function Navbar() {
             onClick={() => setOpen((o) => !o)}
             aria-label="Toggle menu"
             aria-expanded={open}
-            className="grid h-9 w-9 place-items-center rounded-md border border-line md:hidden"
+            className="grid h-10 w-10 place-items-center rounded-md border border-line md:hidden"
           >
             {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -110,14 +108,14 @@ export function Navbar() {
                 <a
                   href={l.href}
                   onClick={() => setOpen(false)}
-                  className="block py-3 font-mono text-sm uppercase tracking-wider text-muted hover:text-signal"
+                  className="flex min-h-11 items-center py-3 text-sm font-medium text-muted hover:text-signal"
                 >
                   {l.label}
                 </a>
               </li>
             ))}
             <li>
-              <a href={profile.cv} download className="mt-2 inline-flex items-center gap-2 py-3 font-mono text-sm uppercase text-signal">
+              <a href={profile.cv} download className="mt-2 inline-flex min-h-11 items-center gap-2 py-3 text-sm font-semibold text-signal">
                 <Download className="h-4 w-4" /> Download CV
               </a>
             </li>
@@ -125,9 +123,9 @@ export function Navbar() {
         </div>
       )}
 
-      {/* scroll progress = signal trace */}
+      {/* scroll progress */}
       <div className="h-[2px] w-full bg-transparent" aria-hidden>
-        <div className="h-full bg-signal shadow-[0_0_8px_var(--signal)]" style={{ width: `${progress}%` }} />
+        <div className="h-full bg-signal" style={{ width: `${progress}%` }} />
       </div>
     </header>
   );
