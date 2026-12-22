@@ -217,6 +217,31 @@ function visibleSorted<T extends { visible: boolean; sortOrder: number }>(items:
   return items.filter((i) => i.visible).sort((a, b) => a.sortOrder - b.sortOrder);
 }
 
+
+// Privacy guard: IELTS exam/prep plans are personal and must never be
+// disclosed publicly — not on the page, not by the chatbot. D1 content
+// seeded before this rule may still contain them, so filter at assembly
+// time regardless of source (static, published, or draft preview).
+const PRIVATE_PLAN_RE = /\bielts\b/i;
+function mentionsPrivatePlan(...parts: (string | undefined)[]): boolean {
+  return parts.some((part) => part !== undefined && PRIVATE_PLAN_RE.test(part));
+}
+function stripPrivatePlanText(text: string): string {
+  return text
+    .split("\n")
+    .map((line) => {
+      if (!PRIVATE_PLAN_RE.test(line)) return line;
+      // Drop just the IELTS clause when the rest of the line is public.
+      const cleaned = line
+        .replace(/\s*,?\s*(?:and\s+)?preparing for (?:the )?IELTS[^.\n]*/i, "")
+        .replace(/\s*,?\s*(?:and\s+)?IELTS[^.\n]*/i, "")
+        .trim();
+      return PRIVATE_PLAN_RE.test(cleaned) ? "" : cleaned;
+    })
+    .filter((line) => line.replace(/^[-*•\s]+$/, "").trim().length > 0)
+    .join("\n");
+}
+
 function assemble(sections: Record<SectionName, unknown>): SiteContent {
   const statik = getStaticSections();
   const parse = <T,>(name: SectionName): T => {
@@ -242,6 +267,10 @@ function assemble(sections: Record<SectionName, unknown>): SiteContent {
   if (JSON.stringify(settings.chatbot.suggestions) === JSON.stringify(OLD_SUGGESTIONS)) {
     settings.chatbot.suggestions = staticSuggestions;
   }
+  settings.chatbot.extraInfo = stripPrivatePlanText(settings.chatbot.extraInfo);
+  settings.chatbot.suggestions = settings.chatbot.suggestions.filter(
+    (suggestion) => !mentionsPrivatePlan(suggestion)
+  );
   if (profile.cvFileId) profile.cv = `/files/${profile.cvFileId}`;
   if (profile.photoFileId) profile.photo = `/files/${profile.photoFileId}`;
   return {
@@ -250,9 +279,15 @@ function assemble(sections: Record<SectionName, unknown>): SiteContent {
     experience: visibleSorted(parse<ExperienceItem[]>("experience")),
     projects: visibleSorted(parse<ProjectItem[]>("projects")),
     skills: visibleSorted(parse<SkillGroupItem[]>("skills")),
-    achievements: visibleSorted(parse<Achievement[]>("achievements")),
-    certifications: visibleSorted(parse<Certification[]>("certifications")),
-    nowItems: visibleSorted(parse<NowItem[]>("now")),
+    achievements: visibleSorted(parse<Achievement[]>("achievements")).filter(
+      (a) => !mentionsPrivatePlan(a.slug, a.title)
+    ),
+    certifications: visibleSorted(parse<Certification[]>("certifications")).filter(
+      (c) => !mentionsPrivatePlan(c.slug, c.title, c.issuer)
+    ),
+    nowItems: visibleSorted(parse<NowItem[]>("now")).filter(
+      (n) => !mentionsPrivatePlan(n.slug, n.title, n.detail, n.period)
+    ),
     settings,
   };
 }

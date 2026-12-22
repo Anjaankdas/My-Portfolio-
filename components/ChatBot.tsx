@@ -10,21 +10,28 @@ const MAX = 300;
 /** ছোট markdown renderer: **bold**, [link](url), list, line break */
 function renderInline(s: string): ReactNode[] {
   const out: ReactNode[] = [];
-  const re = /(\*\*[^*]+\*\*|\[[^\]]+\]\([^)\s]+\))/g;
+  const re = /(\*\*[^*]+\*\*|\[[^\]]+\]\([^)\s]+\)|[\w.+-]+@[\w-]+\.[\w.]+)/g;
   let last = 0;
   let m: RegExpExecArray | null;
   let k = 0;
   while ((m = re.exec(s))) {
     if (m.index > last) out.push(s.slice(last, m.index));
     const tok = m[0];
-    if (tok.startsWith("**")) out.push(<strong key={k++}>{tok.slice(2, -2)}</strong>);
+    if (tok.startsWith("**")) out.push(<strong key={k++}>{renderInline(tok.slice(2, -2))}</strong>);
+    else if (!tok.startsWith("[")) {
+      out.push(
+        <a key={k++} href={`mailto:${tok}`} className="text-signal underline underline-offset-2">
+          {tok}
+        </a>
+      );
+    }
     else {
       const [, label, href] = tok.match(/\[([^\]]+)\]\(([^)]+)\)/)!;
       const safe = /^(#|\/|https?:\/\/|mailto:)/.test(href) ? href : "#";
       const external = safe.startsWith("http");
       out.push(
         <a key={k++} href={safe} target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined} className="text-signal underline underline-offset-2">
-          {label}
+          {renderInline(label)}
         </a>
       );
     }

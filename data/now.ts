@@ -33,12 +33,4 @@ export const nowItems: NowItem[] = [
     sortOrder: 2,
     visible: true,
   },
-  {
-    slug: "ielts-preparation",
-    title: "IELTS preparation",
-    detail: "Preparing for the IELTS exam, planned for March–April 2027.",
-    period: "Exam planned Mar–Apr 2027",
-    sortOrder: 3,
-    visible: true,
-  },
 ];

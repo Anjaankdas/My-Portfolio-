@@ -5,7 +5,7 @@
 
 export const extraInfo = `
 - I am focused on Software Engineering, Backend Development, Cloud Computing, AI-powered software systems, and Full-Stack Development.
-- Since December 2026 I have been training in AWS Cloud Computing with Japanese language study (JLPT N5 target) at Varendra University, and preparing for IELTS (exam planned March-April 2027).
+- Since December 2026 I have been training in AWS Cloud Computing with Japanese language study (JLPT N5 target) at Varendra University.
 - I also have secondary experience in creative/design work as Creative Lead at ReviewDibo.
 - I prefer being contacted by email or via the Contact section.
 `;
