@@ -182,7 +182,7 @@ export type StoredFile = {
 };
 
 export async function storeFile(
-  kind: "cv" | "image" | "profile-photo",
+  kind: "cv" | "image" | "profile-photo" | "certificate",
   filename: string,
   contentType: string,
   data: Uint8Array

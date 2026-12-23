@@ -20,7 +20,14 @@ import {
   seedIfEmpty,
   storeFile,
 } from "@/lib/admin-data";
-import { SECTION_NAMES, type Profile, type ProjectItem, type SectionName } from "@/lib/content";
+import {
+  SECTION_NAMES,
+  type Achievement,
+  type Certification,
+  type Profile,
+  type ProjectItem,
+  type SectionName,
+} from "@/lib/content";
 import { deleteContactMessage, setMessageRead } from "@/lib/contact-messages";
 
 export type ActionState = { ok?: boolean; error?: string; message?: string };
@@ -56,10 +63,23 @@ function parseSection(formData: FormData): { section: SectionName; value: unknow
  * after an upload. Always keep the ids currently in the draft.
  */
 async function preserveProfileFileIds(section: SectionName, value: unknown): Promise<unknown> {
-  if (section !== "profile" || typeof value !== "object" || value === null) return value;
-  const state = await getSectionState("profile");
-  const current = state.draft as Profile;
-  return { ...(value as Profile), cvFileId: current.cvFileId, photoFileId: current.photoFileId ?? null };
+  if (typeof value !== "object" || value === null) return value;
+  if (section === "profile") {
+    const state = await getSectionState("profile");
+    const current = state.draft as Profile;
+    return { ...(value as Profile), cvFileId: current.cvFileId, photoFileId: current.photoFileId ?? null };
+  }
+  // Certificate uploads are managed by their own action; the editors'
+  // client state can be stale after an upload, so keep draft file ids.
+  if ((section === "achievements" || section === "certifications") && Array.isArray(value)) {
+    const state = await getSectionState(section);
+    const current = state.draft as (Achievement | Certification)[];
+    const fileIds = new Map(current.map((item) => [item.slug, item.certificateFileId ?? null]));
+    return (value as (Achievement | Certification)[]).map((item) =>
+      fileIds.has(item.slug) ? { ...item, certificateFileId: fileIds.get(item.slug) } : item
+    );
+  }
+  return value;
 }
 
 function revalidateSite() {
@@ -226,6 +246,68 @@ export async function removeProfilePhotoAction(_prev: ActionState, formData: For
   if (error) return { error };
   revalidatePath("/admin", "layout");
   return { ok: true, message: "Uploaded photo removed from the draft. Publish to revert to the static photo." };
+}
+
+const CERTIFICATE_TYPES: Record<string, (b: Uint8Array) => boolean> = {
+  "application/pdf": (b) => String.fromCharCode(...b.slice(0, 5)) === "%PDF-",
+  ...PHOTO_TYPES,
+};
+
+type CertificateSection = "achievements" | "certifications";
+
+function parseCertificateTarget(formData: FormData): { section: CertificateSection; slug: string } | null {
+  const [section, slug] = str(formData, "target").split(":");
+  if ((section !== "achievements" && section !== "certifications") || !slug) return null;
+  return { section, slug };
+}
+
+async function setCertificateFileId(
+  section: CertificateSection,
+  slug: string,
+  fileId: string | null
+): Promise<string | null> {
+  const state = await getSectionState(section);
+  const items = state.draft as (Achievement | Certification)[];
+  if (!items.some((item) => item.slug === slug)) return "Item not found. Reload the page and try again.";
+  return saveDraft(
+    section,
+    items.map((item) => (item.slug === slug ? { ...item, certificateFileId: fileId } : item))
+  );
+}
+
+/** Upload a certificate file (PDF/image) into the item's DRAFT; Publish makes it live. */
+export async function uploadCertificateAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const denied = await guard(formData);
+  if (denied) return { error: denied };
+  const target = parseCertificateTarget(formData);
+  if (!target) return { error: "Choose which achievement or certification this certificate belongs to." };
+  const file = formData.get("certificate");
+  if (!(file instanceof File) || file.size === 0) return { error: "Choose a certificate file first." };
+  if (file.size > MAX_CV_BYTES) return { error: "Certificate must be 2 MB or smaller." };
+  const check = CERTIFICATE_TYPES[file.type];
+  if (!check) return { error: "Use a PDF, PNG, JPEG, or WebP file." };
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (!check(bytes)) return { error: "That file does not look like a valid file of its type." };
+  const id = await storeFile("certificate", file.name || "certificate", file.type, bytes);
+  const error = await setCertificateFileId(target.section, target.slug, id);
+  if (error) return { error };
+  revalidatePath("/admin", "layout");
+  return {
+    ok: true,
+    message: "Certificate uploaded to the draft. Preview, then Publish that section to make the View certificate link live.",
+  };
+}
+
+/** Remove an uploaded certificate from the item's DRAFT. */
+export async function removeCertificateAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const denied = await guard(formData);
+  if (denied) return { error: denied };
+  const target = parseCertificateTarget(formData);
+  if (!target) return { error: "Choose which certificate to remove." };
+  const error = await setCertificateFileId(target.section, target.slug, null);
+  if (error) return { error };
+  revalidatePath("/admin", "layout");
+  return { ok: true, message: "Certificate removed from the draft. Publish that section to update the live site." };
 }
 
 // ------------------------------------------------------------------

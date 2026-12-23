@@ -112,6 +112,8 @@ export const achievementSchema = z.object({
   title: z.string().min(1),
   category: z.enum(["Competition", "Engineering"]),
   year: z.string().min(1).optional(),
+  // Uploaded certificate file (D1 files id); served at /files/<id>.
+  certificateFileId: z.string().min(1).nullable().optional(),
 });
 
 export const certificationSchema = z.object({
@@ -123,6 +125,8 @@ export const certificationSchema = z.object({
   issuer: z.string().min(1),
   status: z.enum(["Completed", "Ongoing"]),
   url: z.string().url().or(z.literal("")).optional(),
+  // Uploaded certificate file (D1 files id); served at /files/<id>.
+  certificateFileId: z.string().min(1).nullable().optional(),
 });
 
 export const nowItemSchema = z.object({

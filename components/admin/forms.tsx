@@ -5,7 +5,9 @@ import {
   changePasswordAction,
   loginAction,
   setupAction,
+  removeCertificateAction,
   removeProfilePhotoAction,
+  uploadCertificateAction,
   uploadCvAction,
   uploadProfilePhotoAction,
   uploadProjectImageAction,
@@ -193,6 +195,78 @@ export function ProfilePhotoForm({
             className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-linestrong px-5 text-sm font-semibold text-ink hover:border-red-400 hover:text-red-300"
           >
             Remove uploaded photo (revert to static)
+          </button>
+        </form>
+      )}
+    </div>
+  );
+}
+
+export type CertificateTarget = { value: string; label: string; hasFile: boolean };
+
+export function CertificateUploadForm({
+  csrf,
+  targets,
+}: {
+  csrf: string;
+  targets: CertificateTarget[];
+}) {
+  const [state, action] = useActionState(uploadCertificateAction, {});
+  const [removeState, removeAction] = useActionState(removeCertificateAction, {});
+  const withFile = targets.filter((t) => t.hasFile);
+  return (
+    <div className="space-y-6">
+      <form action={action} className="space-y-4">
+        <input type="hidden" name="csrf" value={csrf} />
+        <StatusMessage state={state} />
+        <label className="block">
+          <span className={labelCls}>Achievement / certification</span>
+          <select name="target" className={inputCls}>
+            {targets.map((t) => (
+              <option key={t.value} value={t.value}>
+                {t.label}
+                {t.hasFile ? " (certificate uploaded)" : ""}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="block">
+          <span className={labelCls}>Certificate file (PDF/PNG/JPEG/WebP, max 2 MB)</span>
+          <input
+            name="certificate"
+            type="file"
+            accept="application/pdf,image/png,image/jpeg,image/webp"
+            required
+            className={inputCls}
+          />
+        </label>
+        <p className="text-sm text-muted">
+          Uploads go to the draft. Publish the Achievements or Certifications section above to make the
+          &ldquo;View certificate&rdquo; link live. Do not upload degree certificates, transcripts, or ID documents.
+        </p>
+        <button type="submit" className={primaryBtn}>
+          Upload certificate to draft
+        </button>
+      </form>
+      {withFile.length > 0 && (
+        <form action={removeAction} className="space-y-4">
+          <input type="hidden" name="csrf" value={csrf} />
+          <StatusMessage state={removeState} />
+          <label className="block">
+            <span className={labelCls}>Remove uploaded certificate from</span>
+            <select name="target" className={inputCls}>
+              {withFile.map((t) => (
+                <option key={t.value} value={t.value}>
+                  {t.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="submit"
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-linestrong px-5 text-sm font-semibold text-ink hover:border-red-400 hover:text-red-300"
+          >
+            Remove certificate from draft
           </button>
         </form>
       )}
