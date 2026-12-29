@@ -50,8 +50,8 @@ export async function generateMetadata(): Promise<Metadata> {
     category: "technology",
     alternates: { canonical: "/", languages: { en: "/" } },
     icons: {
-      icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
-      apple: [{ url: "/icon.svg", type: "image/svg+xml" }],
+      icon: [{ url: "/icon.svg?v=ak2", type: "image/svg+xml" }],
+      apple: [{ url: "/icon.svg?v=ak2", type: "image/svg+xml" }],
     },
     robots: {
       index: true,
