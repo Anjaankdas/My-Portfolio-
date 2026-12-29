@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Menu, X, Moon, Sun, Download } from "lucide-react";
+import { Menu, X, Moon, Sun } from "lucide-react";
 import type { NavLink, Profile } from "@/lib/content";
 
 export function Navbar({ navLinks, profile }: { navLinks: NavLink[]; profile: Profile }) {
@@ -82,13 +82,6 @@ export function Navbar({ navLinks, profile }: { navLinks: NavLink[]; profile: Pr
           >
             {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
-          <a
-            href={profile.cv}
-            download="Anjan-Kumar-Das-Resume.pdf"
-            className="hidden min-h-10 items-center gap-2 rounded-md bg-signalstrong px-3.5 py-2 text-[13px] font-semibold text-white transition-opacity hover:opacity-90 sm:inline-flex"
-          >
-            <Download className="h-3.5 w-3.5" /> Resume
-          </a>
           <button
             onClick={() => setOpen((o) => !o)}
             aria-label="Toggle menu"
@@ -114,11 +107,6 @@ export function Navbar({ navLinks, profile }: { navLinks: NavLink[]; profile: Pr
                 </a>
               </li>
             ))}
-            <li>
-              <a href={profile.cv} download="Anjan-Kumar-Das-Resume.pdf" className="mt-2 inline-flex min-h-11 items-center gap-2 py-3 text-sm font-semibold text-signal">
-                <Download className="h-4 w-4" /> Download Resume
-              </a>
-            </li>
           </ul>
         </div>
       )}
