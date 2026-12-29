@@ -49,6 +49,10 @@ export async function generateMetadata(): Promise<Metadata> {
     applicationName: `${profile.name} — Portfolio`,
     category: "technology",
     alternates: { canonical: "/", languages: { en: "/" } },
+    icons: {
+      icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+      apple: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    },
     robots: {
       index: true,
       follow: true,
