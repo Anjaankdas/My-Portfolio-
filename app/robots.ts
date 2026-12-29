@@ -1,9 +1,15 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL } from "@/lib/content";
+import { getContent, resolveSiteUrl } from "@/lib/content";
 
-export default function robots(): MetadataRoute.Robots {
+// Read the canonical URL from admin settings at request time so a future
+// custom domain flows into robots.txt without a code change.
+export const dynamic = "force-dynamic";
+
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  const { settings } = await getContent();
+  const siteUrl = resolveSiteUrl(settings);
   return {
     rules: [{ userAgent: "*", allow: "/", disallow: ["/api/", "/admin/"] }],
-    sitemap: `${SITE_URL}/sitemap.xml`,
+    sitemap: `${siteUrl}/sitemap.xml`,
   };
 }

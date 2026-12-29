@@ -51,7 +51,7 @@ export const projects: Project[] = [
     ],
     tags: ["Next.js", "TypeScript", "Tailwind CSS", "Cloudflare"],
     github: "https://github.com/Anjaankdas/My-Portfolio-",
-    demo: "https://anjan-portfolio.antudas954.workers.dev/",
+    demo: "https://anjan-portfolio.anjan-kumar-das.workers.dev/",
     status: "Live",
   },
   {

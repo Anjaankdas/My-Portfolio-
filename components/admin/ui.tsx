@@ -13,17 +13,20 @@ export function TextField({
   onChange,
   placeholder,
   type = "text",
+  hint,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
   type?: string;
+  hint?: string;
 }) {
   return (
     <label className="block">
       <span className={labelCls}>{label}</span>
       <input type={type} className={inputCls} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
+      {hint && <span className="mt-1 block text-xs leading-relaxed text-muted">{hint}</span>}
     </label>
   );
 }

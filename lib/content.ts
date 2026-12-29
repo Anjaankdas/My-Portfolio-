@@ -197,7 +197,44 @@ export const sectionSchemas: Record<SectionName, z.ZodTypeAny> = {
   settings: settingsSchema,
 };
 
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://anjan-portfolio.antudas954.workers.dev";
+export const SITE_URL = "https://anjan-portfolio.anjan-kumar-das.workers.dev";
+
+/**
+ * Canonical site URL for SEO (canonical link, sitemap, robots, JSON-LD).
+ *
+ * Precedence: an explicitly configured NEXT_PUBLIC_SITE_URL build variable
+ * wins; otherwise the admin Settings "Site URL" (D1, editable without a
+ * redeploy) is used, so connecting a custom domain later only needs that
+ * one setting updated + published for every canonical/OG/sitemap URL to
+ * follow. Falls back to the workers.dev URL above.
+ */
+// Previous workers.dev subdomains; a stored setting/env still pointing at
+// one of these is stale (those URLs no longer resolve) and must not win
+// over the current canonical URL.
+const STALE_SITE_HOSTS = new Set([
+  "anjan-portfolio.antudas954.workers.dev",
+  "anjan-portfolio.anjankumardas.workers.dev",
+]);
+
+function safeHostname(value: string): string {
+  try {
+    return new URL(value).hostname;
+  } catch {
+    return "";
+  }
+}
+
+export function resolveSiteUrl(settings?: Settings): string {
+  const candidate = process.env.NEXT_PUBLIC_SITE_URL || settings?.siteUrl || SITE_URL;
+  try {
+    const url = new URL(candidate);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return SITE_URL;
+    if (STALE_SITE_HOSTS.has(url.hostname)) return SITE_URL;
+    return url.origin;
+  } catch {
+    return SITE_URL;
+  }
+}
 
 /** Raw static sections (unfiltered) — fallback and first-setup seed. */
 export function getStaticSections(): Record<SectionName, unknown> {
@@ -281,7 +318,11 @@ function assemble(sections: Record<SectionName, unknown>): SiteContent {
     profile,
     navLinks: z.array(navLinkSchema).parse(staticNavLinks),
     experience: visibleSorted(parse<ExperienceItem[]>("experience")),
-    projects: visibleSorted(parse<ProjectItem[]>("projects")),
+    projects: visibleSorted(parse<ProjectItem[]>("projects")).map((project) =>
+      project.demo && STALE_SITE_HOSTS.has(safeHostname(project.demo))
+        ? { ...project, demo: `${SITE_URL}/` }
+        : project
+    ),
     skills: visibleSorted(parse<SkillGroupItem[]>("skills")),
     achievements: visibleSorted(parse<Achievement[]>("achievements")).filter(
       (a) => !mentionsPrivatePlan(a.slug, a.title)

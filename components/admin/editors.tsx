@@ -403,7 +403,12 @@ export function SettingsEditor({ initial, csrf, hasDraftChanges }: EditorProps<S
     <SectionForm section="settings" csrf={csrf} value={s} hasDraftChanges={hasDraftChanges}>
       <div className={`${card} space-y-4`}>
         <div className={grid2}>
-          <TextField label="Site URL" value={s.siteUrl} onChange={(v) => setS({ ...s, siteUrl: v })} />
+          <TextField
+            label="Site URL (canonical, for SEO)"
+            value={s.siteUrl}
+            onChange={(v) => setS({ ...s, siteUrl: v })}
+            hint="The public address Google should index. When a custom domain is connected, set it here and publish — canonical, sitemap, and sharing links follow automatically."
+          />
           <TextField label="Now section updated label" value={s.nowUpdated} onChange={(v) => setS({ ...s, nowUpdated: v })} />
         </div>
       </div>
