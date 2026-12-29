@@ -21,10 +21,10 @@ export function Hero({ profile }: { profile: Profile }) {
           <div className="mt-7 flex flex-wrap gap-3">
             <a
               href={profile.cv}
-              download
+              download="Anjan-Kumar-Das-Resume.pdf"
               className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-signalstrong px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
             >
-              <Download className="h-4 w-4" aria-hidden /> Download CV
+              <Download className="h-4 w-4" aria-hidden /> Download Resume
             </a>
             <a
               href="#contact"

@@ -12,7 +12,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const data = file.data instanceof Uint8Array ? file.data : new Uint8Array(file.data);
   const disposition =
     file.kind === "cv"
-      ? `attachment; filename="${file.filename.replace(/"/g, "")}"`
+      ? `attachment; filename="Anjan-Kumar-Das-Resume.pdf"`
       : `inline; filename="${file.filename.replace(/"/g, "")}"`;
   return new Response(data as BodyInit, {
     headers: {

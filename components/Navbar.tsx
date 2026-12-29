@@ -84,10 +84,10 @@ export function Navbar({ navLinks, profile }: { navLinks: NavLink[]; profile: Pr
           </button>
           <a
             href={profile.cv}
-            download
+            download="Anjan-Kumar-Das-Resume.pdf"
             className="hidden min-h-10 items-center gap-2 rounded-md bg-signalstrong px-3.5 py-2 text-[13px] font-semibold text-white transition-opacity hover:opacity-90 sm:inline-flex"
           >
-            <Download className="h-3.5 w-3.5" /> CV
+            <Download className="h-3.5 w-3.5" /> Resume
           </a>
           <button
             onClick={() => setOpen((o) => !o)}
@@ -115,8 +115,8 @@ export function Navbar({ navLinks, profile }: { navLinks: NavLink[]; profile: Pr
               </li>
             ))}
             <li>
-              <a href={profile.cv} download className="mt-2 inline-flex min-h-11 items-center gap-2 py-3 text-sm font-semibold text-signal">
-                <Download className="h-4 w-4" /> Download CV
+              <a href={profile.cv} download="Anjan-Kumar-Das-Resume.pdf" className="mt-2 inline-flex min-h-11 items-center gap-2 py-3 text-sm font-semibold text-signal">
+                <Download className="h-4 w-4" /> Download Resume
               </a>
             </li>
           </ul>
